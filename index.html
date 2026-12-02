@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMOOYAN | سامانه شورای مدرسه عموییان</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+:root{--bg:#40204f;--pink:#e78be9;--lav:#c58be2;--white:#fff;--purple:#8b50c6}
+*{box-sizing:border-box} body{margin:0;min-height:100vh;font-family:Vazirmatn,Tahoma,sans-serif;color:white;background:radial-gradient(ellipse at 50% 15%,#633b70 0,#482653 48%,#351b42 100%);overflow-x:hidden}
+.page{min-height:100vh;display:grid;place-items:center;padding:28px;position:relative}
+.glow{position:absolute;width:620px;height:620px;border-radius:50%;background:#d56ae51a;filter:blur(65px);top:-260px;left:calc(50% - 310px);pointer-events:none}
+.layout{width:min(1040px,100%);display:grid;grid-template-columns:1fr 390px;gap:70px;align-items:center;position:relative;z-index:1}
+.brand{min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.logo-stage{height:255px;width:100%;display:grid;place-items:center;position:relative}
+.mark{width:154px;height:154px;position:relative;animation:markFloat 6s ease-in-out infinite}
+.panel{position:absolute;border:2px solid #e8a6f0b8;background:linear-gradient(140deg,#f0b4f044,#9b59bd24);box-shadow:0 0 24px #df8aff22;opacity:0;transform-origin:center}
+.panel.top{width:104px;height:75px;left:26px;top:5px;clip-path:polygon(0 34%,65% 0,100% 28%,34% 65%);animation:panelLoop 6s .15s infinite}
+.panel.side{width:76px;height:112px;right:8px;top:38px;clip-path:polygon(0 0,100% 27%,100% 100%,0 72%);animation:panelLoop 6s .45s infinite}
+.panel.bottom{width:105px;height:73px;left:26px;bottom:1px;clip-path:polygon(0 32%,35% 0,100% 35%,65% 100%);animation:panelLoop 6s .75s infinite}
+.sphere{position:absolute;width:76px;height:76px;border-radius:50%;left:39px;top:43px;background:radial-gradient(circle at 32% 27%,#fff2ff 0,#f5a7f0 22%,#d85fdc 68%,#a640bb 100%);box-shadow:0 0 38px #ef9cf0a6;transform:scale(0);animation:sphereLoop 6s 1.05s infinite}
+.ring{position:absolute;width:180px;height:180px;border:1.5px solid #e9a9f0;border-radius:50%;opacity:0;animation:ringLoop 6s 1.25s linear infinite}
+.ring:before,.ring:after{content:"";position:absolute;inset:-12px;border:1px solid #e9a9f0;border-radius:50%;clip-path:polygon(0 0,100% 0,100% 16%,0 16%);transform:rotate(42deg)}
+.ring:after{transform:rotate(222deg)}
+.wordmark{direction:ltr;display:flex;align-items:center;gap:15px;opacity:0;transform:translateY(14px);animation:wordLoop 6s 1.8s infinite}
+.wordmark span{font-family:Arial,sans-serif;font-size:clamp(42px,6vw,68px);font-weight:600;letter-spacing:-3px;color:#fff;text-shadow:0 2px 18px #f0c4ff33}
+.wordmark .mini{width:42px;height:42px;position:relative;flex:none}
+.mini:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#f19bf1,#9b64d8);clip-path:polygon(0 35%,65% 0,100% 25%,100% 72%,40% 100%,40% 55%,0 75%)}
+.mini:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#482653;left:11px;top:12px}
+.tagline{font-size:13px;color:#e2cbe9;margin:18px 0 0;opacity:0;animation:wordLoop 6s 1.8s infinite;letter-spacing:.2px}
+.card{background:#fff;color:#281b31;border-radius:22px;padding:34px 30px;box-shadow:0 22px 70px #170b2545}
+.card .eyebrow{font-size:11px;color:#9b62bd;letter-spacing:1.8px;font-weight:800;direction:ltr;text-align:right}
+h1{font-size:25px;margin:10px 0 6px} .desc{font-size:13px;line-height:2;color:#897d90;margin:0 0 22px}
+label{display:block;font-size:12px;font-weight:700;margin:16px 0 7px}
+input,select{width:100%;height:48px;border:1px solid #eee5f2;border-radius:11px;background:#fcfaff;padding:0 13px;font:13px Vazirmatn;outline:none;color:#30223a}
+input:focus,select:focus{border-color:#bd83d5;box-shadow:0 0 0 3px #bd83d51c}
+button{width:100%;height:49px;margin-top:23px;border:0;border-radius:11px;background:linear-gradient(100deg,#a34fc0,#d47bdc);color:#fff;font:700 14px Vazirmatn;cursor:pointer;box-shadow:0 8px 20px #b55ec044}
+.small{font-size:10px;line-height:1.9;color:#a49aa9;margin:16px 0 0}
+@keyframes panelLoop{
+  0%,5%{opacity:0;transform:translateY(-16px) scale(.78)}
+  14%,78%{opacity:1;transform:translateY(0) scale(1)}
+  91%,100%{opacity:0;transform:translateY(8px) scale(.9)}
+}
+@keyframes sphereLoop{
+  0%,18%{transform:scale(0)}
+  28%,78%{transform:scale(1)}
+  90%,100%{transform:scale(0)}
+}
+@keyframes ringLoop{
+  0%,20%{opacity:0;transform:rotate(0deg) scale(.82)}
+  32%,78%{opacity:.72;transform:rotate(360deg) scale(1)}
+  92%,100%{opacity:0;transform:rotate(520deg) scale(.88)}
+}
+@keyframes wordLoop{
+  0%,39%{opacity:0;transform:translateY(14px)}
+  50%,82%{opacity:1;transform:translateY(0)}
+  94%,100%{opacity:0;transform:translateY(-8px)}
+}
+@keyframes markFloat{
+  0%,100%{transform:translateY(0) scale(1)}
+  55%{transform:translateY(-5px) scale(1)}
+}
+@media(max-width:800px){.layout{grid-template-columns:1fr;gap:12px;max-width:440px}.brand{min-height:280px}.logo-stage{height:180px}.mark{transform:scale(.75)}.wordmark span{font-size:48px}.card{padding:28px 24px}.page{padding:14px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0ms!important}}
+
+.dashboard[hidden]{display:none!important}
+.dashboard{width:min(1440px,100%);min-height:calc(100vh - 56px);margin:auto;background:#f7f5fa;color:#282133;border-radius:24px;overflow:hidden;box-shadow:0 25px 80px #170b2545;direction:rtl;position:relative;z-index:2}
+.dashboard-mode{display:block;padding:28px}
+.dash-top{height:78px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 30px;border-bottom:1px solid #eeeaf2}
+.dash-brand,.profile{display:flex;align-items:center;gap:12px}.dash-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#9c5cc5,#d985dc);display:grid;place-items:center;color:#fff;font:bold 23px Arial}
+.dash-brand b{display:block;font:800 15px Arial;letter-spacing:1px;color:#4d2b62}.dash-brand small,.profile small{display:block;font-size:10px;color:#9b91a4;margin-top:4px}
+.profile{gap:10px}.profile b{font-size:12px}.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#f1e4f8;color:#854aa5;font-weight:800}
+.logout{width:auto;height:34px;margin:0;padding:0 14px;background:#f5eff8;color:#71418b;box-shadow:none;font-size:11px}
+.dash-body{display:grid;grid-template-columns:225px 1fr;min-height:calc(100vh - 162px)}
+.sidebar{background:#fff;border-left:1px solid #eeeaf2;padding:28px 17px}.side-label{font-size:10px;color:#a59baa;padding:0 12px;display:block;margin-bottom:12px}.sidebar a{display:block;text-decoration:none;color:#777080;font-size:12px;padding:13px 12px;border-radius:10px;margin:4px 0}.sidebar a.active{background:#f2e9f8;color:#764397;font-weight:700}.second{margin-top:28px}
+.dash-main{padding:34px;max-width:1200px;width:100%;margin:auto}.welcome{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.dash-kicker{font:700 9px Arial;letter-spacing:1.4px;color:#a56ac0}.welcome h2{font-size:24px;margin:7px 0}.welcome p,.panel-head p{font-size:11px;color:#968d9d;margin:0}.date-chip{background:#fff;border:1px solid #eee7f2;border-radius:10px;padding:11px 15px;font-size:10px;color:#80668e}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:18px}.stats article{background:#fff;border:1px solid #f0ebf4;border-radius:15px;padding:18px 19px;position:relative}.stat-icon{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:17px;margin-bottom:12px}.purple{background:#f1e6fa;color:#9254b2}.pink{background:#fceafa;color:#c36bbd}.blue{background:#e9f0ff;color:#6483ca}.stats small{display:block;color:#8d8494;font-size:10px}.stats strong{display:block;font-size:25px;margin-top:4px}.stats em{font-style:normal;font-size:9px;color:#aaa1ae;position:absolute;left:18px;bottom:22px}
+.dash-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:15px}.panel-box{background:#fff;border:1px solid #f0ebf4;border-radius:15px;padding:20px;margin-bottom:15px}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.panel-head h3{font-size:13px;margin:0 0 5px}.panel-head a{font-size:10px;color:#9b62bd}.notice{display:flex;align-items:center;gap:11px;padding:13px 0;border-top:1px solid #f4f0f6}.notice-dot{width:8px;height:8px;border-radius:50%;background:#a66cc8;flex:none}.pink-dot{background:#dc8bcf}.blue-dot{background:#7e9ed8}.notice b,.event b{font-size:10px;display:block}.notice small,.event small{font-size:9px;color:#a39aa8;display:block;margin-top:5px}.tag{margin-right:auto;font-size:9px;background:#f4eafa;color:#9257ad;border-radius:6px;padding:4px 7px}.event{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid #f4f0f6}.event-date{width:38px;height:42px;border-radius:9px;background:#f5edf9;color:#8d54a8;display:flex;flex-direction:column;align-items:center;justify-content:center}.event-date b{font-size:15px}.event-date small{margin:0;color:#9a72ae}
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.quick-actions button{margin:0;height:43px;background:#faf7fc;border:1px solid #eee5f3;color:#76508a;box-shadow:none;font-size:10px}.demo-note{font-size:9px;color:#aaa1ae;margin:8px 2px 0}
+@media(max-width:850px){.dashboard-mode{padding:10px}.dash-body{grid-template-columns:1fr}.sidebar{display:flex;gap:5px;overflow:auto;padding:10px}.sidebar a{white-space:nowrap}.side-label{display:none}.dash-main{padding:18px}.dash-grid{grid-template-columns:1fr}.quick-actions{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.dash-top{padding:0 12px}.dash-brand small,.profile small{display:none}.stats{grid-template-columns:1fr}.welcome{align-items:flex-start;gap:12px;flex-direction:column}.date-chip{font-size:9px}.dash-main{padding:14px}}
+
+ 
+.page.dashboard-mode{display:block;min-height:100vh;padding:22px;background:#f0edf4;color:#282133}
+.page.dashboard-mode .glow{display:none}
+.sidebar a{cursor:pointer}
+.panel-head a{cursor:pointer}
+textarea:focus{outline:none;border-color:#bd83d5;box-shadow:0 0 0 3px #bd83d51c}
+
+.chat-panel{padding:18px}
+.chat-info{font-size:10px;line-height:1.9;color:#8d7898;background:#f8f2fb;border:1px solid #efe4f5;padding:10px 13px;border-radius:10px;margin-bottom:14px}
+.chat-messages{height:330px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:5px 2px 15px}
+.chat-message{max-width:82%;align-self:flex-start;background:#f6effa;border:1px solid #eee2f4;border-radius:13px 13px 13px 4px;padding:10px 13px}
+.chat-message-head{display:flex;gap:15px;align-items:center}.chat-message-head b{font-size:10px;color:#71418b}.chat-message-head small{font-size:9px;color:#a49aaa}
+.chat-message p{font-size:12px;line-height:1.8;color:#41354a;margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-empty{margin:auto;color:#a59baa;font-size:11px}
+.chat-compose{display:flex;gap:9px;border-top:1px solid #f0ebf4;padding-top:14px}
+.chat-compose input{flex:1;min-width:0;height:45px}
+.chat-compose button{width:100px;flex:none;height:45px;margin:0;font-size:11px}
+@media(max-width:560px){.chat-compose{flex-direction:column}.chat-compose button{width:100%}.chat-message{max-width:95%}}
+
+/* AMOOYAN dashboard visual refresh */
+body:has(.dashboard:not([hidden])){background:#f2edf7}
+.page.dashboard-mode{background:linear-gradient(135deg,#f4eff9 0%,#f8f7fb 55%,#eee7f5 100%);padding:24px}
+.dashboard{width:min(1500px,100%);min-height:calc(100vh - 48px);border-radius:26px;background:#f8f7fb;box-shadow:0 24px 80px #38204d20;border:1px solid #ffffffb8}
+.dash-top{height:84px;padding:0 34px;background:rgba(255,255,255,.94);border-bottom:1px solid #eee7f3}
+.dash-mark{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#b66bd0,#7840a6);box-shadow:0 7px 18px #9655b52b}
+.dash-brand b{font-size:16px;letter-spacing:1.5px;color:#4a285e}
+.dash-brand small{font-size:10px;letter-spacing:.1px}
+.profile{gap:12px}
+.avatar{width:40px;height:40px;background:linear-gradient(145deg,#f4e8fa,#e8d6f2);color:#78439b;border:1px solid #eadcf2}
+.profile b{font-size:12px;color:#3c3045}
+.logout{height:36px;border:1px solid #eadcf1;background:#fbf7fd;color:#81519b;border-radius:10px}
+.dash-body{grid-template-columns:242px minmax(0,1fr);background:#f8f7fb}
+.sidebar{background:linear-gradient(180deg,#fff 0%,#fcfaff 100%);border-left:1px solid #eee7f3;padding:30px 18px}
+.side-label{font-size:10px;font-weight:700;color:#b1a3b9;letter-spacing:.3px;padding:0 13px;margin:0 0 13px}
+.sidebar a{font-size:12px;color:#766b80;padding:14px 14px;margin:5px 0;border-radius:12px;transition:background .2s,color .2s,transform .2s}
+.sidebar a:hover{background:#f7f0fa;color:#7c4798;transform:translateX(-2px)}
+.sidebar a.active{background:linear-gradient(100deg,#f4e9fa,#eee0f6);color:#713b91;box-shadow:inset -3px 0 #a75bc2;font-weight:800}
+.second{margin-top:34px}
+.dash-main{padding:38px 40px;max-width:1320px}
+.welcome{padding:25px 28px;margin-bottom:22px;border-radius:20px;background:linear-gradient(115deg,#4d2863 0%,#74428c 58%,#9d68b4 100%);box-shadow:0 14px 34px #62347d22;color:white;position:relative;overflow:hidden}
+.welcome:after{content:"";position:absolute;width:240px;height:240px;border:1px solid #ffffff26;border-radius:50%;left:5%;top:-145px;box-shadow:0 0 0 22px #ffffff08,0 0 0 48px #ffffff06}
+.welcome .dash-kicker{color:#e5c9f0}
+.welcome h2{font-size:25px;color:#fff;margin:8px 0}
+.welcome p{font-size:11px;color:#eadcf0}
+.date-chip{background:#ffffff18;border:1px solid #ffffff35;color:#fff;border-radius:11px;position:relative;z-index:1}
+.stats{gap:17px;margin-bottom:20px}
+.stats article{border:1px solid #eee7f3;border-radius:18px;padding:20px 21px;box-shadow:0 7px 22px #37204708;transition:transform .2s,box-shadow .2s}
+.stats article:hover{transform:translateY(-3px);box-shadow:0 14px 28px #37204712}
+.stat-icon{width:39px;height:39px;border-radius:13px;font-size:18px;margin-bottom:15px}
+.stats small{font-size:10px;color:#8b7e91}
+.stats strong{font-size:29px;color:#392744}
+.stats em{font-size:9px;color:#b1a5b7}
+.dash-grid{gap:17px}
+.panel-box{border:1px solid #eee7f3;border-radius:18px;padding:22px;box-shadow:0 7px 22px #37204708;margin-bottom:17px}
+.panel-head{margin-bottom:16px}
+.panel-head h3{font-size:14px;color:#382742}
+.panel-head p{font-size:10px}
+.panel-head a{font-size:10px;color:#9458ad;text-decoration:none}
+.notice{padding:15px 2px;border-top:1px solid #f3edf6}
+.notice b,.event b{font-size:11px;color:#43354c}
+.notice small,.event small{font-size:9px}
+.notice-dot{width:9px;height:9px;box-shadow:0 0 0 4px #f1e6f7}
+.pink-dot{box-shadow:0 0 0 4px #faeaf6}.blue-dot{box-shadow:0 0 0 4px #eaf0fc}
+.event{padding:12px 0}
+.event-date{width:42px;height:46px;border-radius:12px;background:linear-gradient(145deg,#f5eafa,#eee1f5)}
+.quick-actions{gap:12px}
+.quick-actions button{height:48px;border-radius:12px;background:#fcf9fe;border-color:#eee4f3;color:#76508a;transition:.2s}
+.quick-actions button:hover{background:#f2e7f8;transform:translateY(-2px)}
+.demo-note{font-size:9px;color:#a69aaa}
+.chat-panel{padding:22px}
+.chat-info{background:#faf5fc;border-color:#f0e5f4;border-radius:12px}
+.chat-messages{height:370px;padding:10px 4px 18px}
+.chat-message{background:linear-gradient(135deg,#f8f0fb,#f3eafa);border:1px solid #eddef3;border-radius:15px 15px 15px 5px;padding:12px 15px}
+.chat-compose{padding-top:16px}
+.chat-compose input{height:48px;border-radius:12px}
+.chat-compose button{height:48px;border-radius:12px;background:linear-gradient(100deg,#7b4697,#ad69c2);box-shadow:0 7px 17px #9352a522}
+input,select,textarea{transition:border-color .2s,box-shadow .2s}
+@media(max-width:850px){
+ .page.dashboard-mode{padding:10px}
+ .dashboard{min-height:calc(100vh - 20px);border-radius:18px}
+ .dash-top{padding:0 16px}
+ .dash-main{padding:20px 16px}
+ .welcome{padding:21px;border-radius:16px}
+}
+@media(max-width:560px){
+ .dash-top{height:72px}
+ .dash-main{padding:14px 12px}
+ .welcome h2{font-size:21px}
+ .stats article{padding:16px}
+}
+
+.dash-main label{color:#65566e}.dash-main input,.dash-main textarea{background:#fcfaff;color:#30223a}.dash-main button:disabled{opacity:.6;cursor:wait}.chat-info{overflow-wrap:anywhere}
+@media(max-width:850px){.dashboard{border-radius:14px}.dash-body{display:flex;flex-direction:column}.sidebar{position:relative;display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin;border-left:0;border-bottom:1px solid #eeeaf2}.sidebar a{flex:0 0 auto;padding:11px 12px}.sidebar .second{display:none}.dash-main{padding:14px;width:100%}.dash-top{height:auto;min-height:70px;gap:8px}.profile{min-width:0}.profile b{max-width:115px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:420px){.dashboard-mode{padding:6px}.dash-top{padding:10px}.dash-brand b{font-size:12px}.logout{padding:0 10px}.dash-main{padding:10px}.chat-messages{height:48vh;min-height:220px}.chat-compose{flex-direction:row}.chat-compose button{width:82px}}
+
+/* === AMOOYAN selected visual direction: lavender glass / purple glow === */
+:root{--am-purple:#7d35b8;--am-deep:#35104f;--am-lav:#f4eaff;--am-line:#eadcf5}
+.page.dashboard-mode{background:radial-gradient(ellipse at 12% 0%,#ead4ff 0,transparent 34%),linear-gradient(135deg,#f7f0ff 0%,#f8f7fc 48%,#eee5fa 100%);padding:18px}
+.dashboard{width:min(1540px,100%);border:1px solid #ffffffc9;border-radius:28px;background:#f9f6fd;box-shadow:0 24px 90px #50256b26;overflow:hidden}
+.dash-top{height:86px;padding:0 28px;background:rgba(255,255,255,.88);backdrop-filter:blur(18px);border-bottom:1px solid #eee4f5}
+.dash-brand{gap:12px}
+.dash-mark{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#a83bea,#6820a4);box-shadow:0 8px 22px #8f36c34a;font-size:25px}
+.dash-brand b{font-size:17px;letter-spacing:1.2px;color:#4b1c68}
+.dash-brand small{font-size:10px;color:#9c80aa}
+.profile{gap:11px}
+.profile b{color:#40264d;font-size:12px}
+.profile small{color:#9b88a5}
+.avatar-upload{position:relative;display:inline-grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid #d9b7ef;background:linear-gradient(145deg,#fff,#eee2f8);color:#9863b5;cursor:pointer;overflow:hidden;box-shadow:0 4px 14px #6f32951a}
+.avatar-upload svg{width:25px;height:25px;opacity:.78}
+.avatar-upload img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.avatar-upload.has-photo img{display:block}
+.avatar-upload.has-photo svg{display:none}
+.avatar-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.logout{border:1px solid #eadcf5;background:#f8f0fc;color:#7d399f;border-radius:12px}
+.dash-body{grid-template-columns:250px minmax(0,1fr);background:transparent;min-height:calc(100vh - 150px)}
+.sidebar{background:rgba(255,255,255,.88);backdrop-filter:blur(15px);border-left:1px solid #eee4f5;padding:25px 17px}
+.sidebar a{display:flex;align-items:center;gap:9px;font-size:12px;color:#786783;padding:14px 13px;border-radius:14px;transition:.2s}
+.sidebar a:hover{background:#f7effd;color:#7d35b8;transform:translateX(-2px)}
+.sidebar a.active{background:linear-gradient(100deg,#f1e0ff,#e9d4fa);color:#6e269b;box-shadow:inset -3px 0 #a33bd0,0 5px 16px #8d43b214;font-weight:800}
+.side-label{color:#b29dbd}
+.dash-main{padding:30px 34px;max-width:1420px}
+.welcome{min-height:150px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 32px;margin-bottom:20px;border-radius:24px;background:linear-gradient(112deg,#40145d 0%,#71319a 55%,#b66acb 100%);box-shadow:0 15px 36px #6d329328;color:#fff;position:relative;overflow:hidden}
+.welcome:before{content:"";position:absolute;width:310px;height:310px;border:1px solid #ffffff24;border-radius:50%;left:8%;top:-210px;box-shadow:0 0 0 25px #ffffff08,0 0 0 55px #ffffff06}
+.welcome:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:34%;bottom:-145px;background:#e9b9ff22;filter:blur(4px)}
+.welcome>div{position:relative;z-index:1}
+.welcome .dash-kicker{color:#ead0fb}
+.welcome h2{font-size:clamp(22px,2.2vw,30px);color:white;margin:8px 0}
+.welcome p{font-size:12px;color:#f0def8}
+.date-chip{position:relative;z-index:1;background:#ffffff18;border:1px solid #ffffff3d;color:#fff;border-radius:13px;padding:12px 16px;white-space:nowrap}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:19px}
+.stats article{min-height:145px;border:1px solid #eee2f6;border-radius:20px;padding:20px;background:linear-gradient(145deg,#fff 0%,#fdfaff 100%);box-shadow:0 8px 25px #48205c0a;transition:transform .2s,box-shadow .2s}
+.stats article:hover{transform:translateY(-4px);box-shadow:0 15px 30px #67358d18}
+.stat-icon{width:43px;height:43px;border-radius:15px;box-shadow:0 5px 14px #8b54ae17}
+.stats small{font-size:11px;color:#897b91}
+.stats strong{font-size:30px;color:#351b46}
+.stats em{font-size:9px;color:#b2a5b9}
+.dash-grid{grid-template-columns:1.08fr .92fr;gap:17px}
+.panel-box{border:1px solid #eee3f6;border-radius:21px;padding:22px;background:rgba(255,255,255,.94);box-shadow:0 8px 25px #48205c0a}
+.panel-head h3{font-size:15px;color:#392347}
+.panel-head p{font-size:10px;color:#9b8ca2}
+.panel-head a{color:#8c40b1;text-decoration:none}
+.notice,.event{border-top:1px solid #f2ebf6}
+.notice{padding:16px 3px}
+.notice b,.event b{font-size:11px;color:#44304f}
+.notice small,.event small{font-size:9px;color:#a294aa}
+.notice-dot{box-shadow:0 0 0 4px #f1e6f8}
+.pink-dot{box-shadow:0 0 0 4px #faeafa}.blue-dot{box-shadow:0 0 0 4px #eaf0fc}
+.event{padding:13px 0}
+.event-date{width:44px;height:48px;border-radius:13px;background:linear-gradient(145deg,#f7eafa,#eee0f8);color:#873daf}
+.tag{background:#f4e8fc;color:#8b43ad;border-radius:8px}
+.quick-actions button{border:1px solid #eee2f5;background:#fcf8ff;color:#7b399d;border-radius:13px}
+.chat-panel{background:#fff}
+.chat-info{background:#fbf5ff;border:1px solid #f0e2f8;border-radius:13px;padding:12px;font-size:11px;color:#80628f}
+.chat-messages{display:flex;flex-direction:column;gap:10px}
+.chat-message{max-width:85%;background:linear-gradient(135deg,#f9f0ff,#f1e4fa);border:1px solid #ebdcf5;border-radius:16px 16px 16px 5px;padding:12px 15px;color:#493354}
+.chat-message-head{display:flex;justify-content:space-between;gap:12px;font-size:10px}
+.chat-message-head small{color:#a28eae}
+.chat-message p{font-size:12px;line-height:1.9;margin:6px 0 0;overflow-wrap:anywhere}
+.chat-empty{text-align:center;color:#a493ad;font-size:11px;padding:25px}
+.chat-compose{display:flex;gap:9px}
+.chat-compose input{flex:1;min-width:0}
+.chat-compose button{width:110px;flex:none;margin:0;border-radius:12px;background:linear-gradient(100deg,#8136b2,#bd64d8)}
+input,select,textarea{border-color:#eadff1;background:#fdfaff}
+input:focus,select:focus,textarea:focus{border-color:#b66bd3;box-shadow:0 0 0 3px #b66bd31c}
+button{transition:filter .2s,transform .2s}
+button:hover{filter:brightness(1.04)}
+.quick-actions button:hover{background:#f3e7fa}
+@media(max-width:1050px){.dash-body{grid-template-columns:215px minmax(0,1fr)}.dash-main{padding:22px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){
+ .page.dashboard-mode{padding:8px}
+ .dashboard{border-radius:18px}
+ .dash-body{display:flex;flex-direction:column}
+ .sidebar{display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:9px 10px;border-left:0;border-bottom:1px solid #eee4f5}
+ .sidebar a{flex:0 0 auto;padding:11px 13px}
+ .sidebar .side-label{display:none}
+ .sidebar .second{display:none}
+ .dash-main{padding:15px 12px;width:100%}
+ .welcome{min-height:125px;padding:21px;border-radius:18px}
+ .dash-grid{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+ .page.dashboard-mode{padding:5px}
+ .dash-top{height:auto;min-height:74px;padding:10px 12px;gap:8px}
+ .dash-brand{gap:8px}.dash-mark{width:39px;height:39px;border-radius:13px;font-size:20px}
+ .dash-brand b{font-size:13px}.dash-brand small{font-size:9px}
+ .profile{gap:7px}.profile b{font-size:10px;max-width:86px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .profile small{display:none}.avatar-upload{width:38px;height:38px}
+ .logout{height:32px;padding:0 9px;font-size:10px}
+ .welcome{min-height:unset;align-items:flex-start;flex-direction:column;padding:20px}
+ .welcome h2{font-size:21px}.welcome p{font-size:10px}
+ .date-chip{font-size:9px;padding:8px 11px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .stats article{min-height:125px;padding:14px;border-radius:16px}
+ .stats strong{font-size:25px}.stats small{font-size:10px}
+ .panel-box{padding:15px;border-radius:17px}
+ .panel-head h3{font-size:13px}
+ .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quick-actions button{font-size:9px;padding:0 6px}
+ .chat-messages{height:48vh;min-height:220px}
+ .chat-compose button{width:82px;font-size:11px}
+}
+@media(max-width:360px){.dash-brand small{display:none}.profile b{max-width:65px}.stats article{padding:11px}.sidebar a{padding:10px;font-size:10px}}
+
+
+/* ===== FINAL AMOOYAN PREMIUM UI ===== */
+:root{--am-purple:#7b35a8;--am-deep:#37134f;--am-lav:#f2e4fc;--am-border:#eadcf3}
+body:has(.dashboard:not([hidden])){background:#eee6f6}
+.page.dashboard-mode{padding:14px;background:radial-gradient(ellipse at 8% 0%,#e8d3fa 0,transparent 32%),linear-gradient(135deg,#f8f3fc,#f1ebf7)}
+.dashboard{width:min(1660px,100%);min-height:calc(100vh - 28px);border:1px solid #ffffffd9;border-radius:27px;background:#f8f6fb;box-shadow:0 28px 90px #3c15551e;overflow:hidden}
+.dash-top{height:86px;padding:0 30px;background:rgba(255,255,255,.93);backdrop-filter:blur(18px);border-bottom:1px solid #eee5f4}
+.dash-mark{width:49px;height:49px;border-radius:17px;background:linear-gradient(145deg,#c45be8,#6e2b9d);box-shadow:0 9px 24px #8734b34a;font-size:25px;position:relative}
+.dash-mark:after{content:"";position:absolute;inset:5px;border:1px solid #ffffff6b;border-radius:13px}
+.dash-brand b{font-size:17px;letter-spacing:1.6px;color:#48205e}
+.dash-brand small{font-size:10px;color:#9b86a7}
+.profile{gap:12px}
+.avatar-upload{position:relative;display:inline-grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid #dcb9ef;background:linear-gradient(145deg,#fff,#f0e3f8);color:#9861b4;cursor:pointer;overflow:hidden;box-shadow:0 5px 16px #6f32951b}
+.avatar-upload svg{width:25px;height:25px;opacity:.8}
+.avatar-upload img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.avatar-upload.has-photo img{display:block}.avatar-upload.has-photo svg{display:none}.avatar-camera{position:absolute;bottom:0;right:0;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;background:#8b42b3;color:#fff;font:700 11px Arial;border:1px solid #fff}.avatar-upload.has-photo .avatar-camera{display:none}
+.avatar-upload input{position:absolute;width:1px;height:1px;opacity:0}
+.profile b{font-size:12px;color:#402b4b}.profile small{color:#a08da9}
+.logout{height:36px;border:1px solid #ebdef3;background:#faf5fd;color:#7e469e;border-radius:11px}
+.dash-body{grid-template-columns:245px minmax(0,1fr);min-height:calc(100vh - 114px);background:transparent}
+.sidebar{background:rgba(255,255,255,.9);backdrop-filter:blur(16px);border-left:1px solid #eee5f4;padding:27px 17px}
+.side-label{font-size:10px;font-weight:700;color:#b3a1bd;letter-spacing:.3px;padding:0 13px;margin-bottom:13px}
+.sidebar a{display:flex;align-items:center;min-height:47px;font-size:12px;color:#786982;padding:12px 14px;margin:5px 0;border-radius:13px;transition:all .2s}
+.sidebar a:hover{background:#f7effc;color:#7c389e;transform:translateX(-2px)}
+.sidebar a.active{background:linear-gradient(105deg,#f4e6fc,#ead6f7);color:#6f2f96;box-shadow:inset -3px 0 #ad4bd0,0 6px 18px #8d43b214;font-weight:800}
+.second{margin-top:32px}
+.dash-main{padding:32px 36px;max-width:1450px}
+.welcome{position:relative;isolation:isolate;min-height:195px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 34px;margin-bottom:21px;border-radius:24px;overflow:hidden;background:linear-gradient(108deg,#3d1459 0%,#672987 49%,#a75bc1 100%);box-shadow:0 17px 38px #5b287a2b;color:#fff}
+.welcome:before{content:"";position:absolute;z-index:-1;width:360px;height:360px;border:1px solid #ffffff24;border-radius:50%;left:5%;top:-245px;box-shadow:0 0 0 24px #ffffff08,0 0 0 55px #ffffff06,0 0 0 90px #ffffff04}
+.welcome:after{content:"";position:absolute;z-index:-1;width:260px;height:260px;border-radius:50%;right:32%;bottom:-220px;background:#efc9ff24;filter:blur(5px)}
+.welcome-copy{position:relative;z-index:2;max-width:56%}
+.welcome .dash-kicker{color:#e8cef5;font-size:9px;letter-spacing:1.6px}
+.welcome h2{font-size:clamp(24px,2.3vw,32px);color:#fff;margin:10px 0}
+.welcome p{font-size:12px;line-height:2;color:#f2e5f8;margin:0 0 14px}
+.welcome-date{display:inline-block;padding:8px 13px;border-radius:10px;background:#ffffff18;border:1px solid #ffffff36;color:#f8edfc;font-size:10px}
+.welcome-art{position:absolute;left:24px;bottom:0;width:min(42%,440px);height:100%;display:flex;align-items:flex-end;justify-content:center;opacity:.95;pointer-events:none}
+.welcome-art svg{width:100%;max-height:100%;filter:drop-shadow(0 8px 15px #210b3a55)}
+.art-orbit{position:absolute;width:220px;height:220px;left:18%;top:-145px;border:1px solid #ffffff24;border-radius:50%;box-shadow:0 0 0 20px #ffffff07}
+.welcome-art-caption{position:absolute;bottom:18px;left:16px;display:flex;flex-direction:column;direction:ltr;text-align:left;color:#fff;text-shadow:0 2px 8px #210b3a55}
+.welcome-art-caption b{font:800 15px Arial;letter-spacing:2px}.welcome-art-caption small{font-size:9px;opacity:.85}
+.date-chip{background:#ffffff18;border:1px solid #ffffff36;color:#fff}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:19px}
+.stats article{position:relative;min-height:154px;border:1px solid #eee3f5;border-radius:20px;padding:19px 20px;background:linear-gradient(145deg,#fff 0%,#fdfaff 100%);box-shadow:0 8px 24px #4c235d0b;transition:transform .2s,box-shadow .2s;overflow:hidden}
+.stats article:after{content:"";position:absolute;width:110px;height:110px;left:-40px;bottom:-70px;border-radius:50%;background:#ead8f7;opacity:.28}
+.stats article:hover{transform:translateY(-4px);box-shadow:0 15px 30px #67358d18}
+.stat-icon{width:47px;height:47px;border-radius:16px;display:grid;place-items:center;font-size:22px;margin:0 0 13px;box-shadow:0 6px 16px #8b54ae1b}
+.stat-icon i{font-style:normal}
+.stat-icon.purple{background:linear-gradient(145deg,#f4e9fc,#e9d6f6);color:#8d43b1}
+.stat-icon.pink{background:linear-gradient(145deg,#fff0fb,#f8dff2);color:#c96bb5}
+.stat-icon.blue{background:linear-gradient(145deg,#eef4ff,#dce8ff);color:#6485ca}
+.stats small{font-size:11px;color:#8c7d95}.stats strong{font-size:29px;color:#351d45;margin-top:5px}.stats em{font-size:9px;color:#b0a2b6}
+.dash-grid{grid-template-columns:1.05fr .95fr;gap:17px}
+.panel-box{border:1px solid #eee3f5;border-radius:21px;padding:22px;background:rgba(255,255,255,.96);box-shadow:0 8px 24px #48205c0a}
+.panel-head{margin-bottom:17px}.panel-head h3{font-size:15px;color:#392347}.panel-head p{font-size:10px;color:#9b8ca2}.panel-head a{color:#8c40b1;text-decoration:none}
+.notice{padding:16px 3px;border-top:1px solid #f1eaf5;gap:13px}.notice b,.event b{font-size:11px;color:#44304f}.notice small,.event small{font-size:9px;color:#a294aa}
+.notice-dot{width:9px;height:9px;box-shadow:0 0 0 5px #f1e6f8}.pink-dot{box-shadow:0 0 0 5px #faeafa}.blue-dot{box-shadow:0 0 0 5px #eaf0fc}
+.event{padding:14px 0;border-top:1px solid #f1eaf5;gap:13px}.event-date{width:47px;height:51px;border-radius:14px;background:linear-gradient(145deg,#f7eafa,#eee0f8);color:#873daf}
+.tag{background:#f4e8fc;color:#8b43ad;border-radius:8px}
+.quick-actions button{border:1px solid #eee2f5;background:#fcf8ff;color:#7b399d;border-radius:13px}
+.chat-panel{border-radius:20px}.chat-info{background:#fbf5ff;border-color:#f0e2f8;border-radius:13px}
+.chat-message{background:linear-gradient(135deg,#faf3ff,#f0e4fa);border-color:#eadcf4;border-radius:16px 16px 16px 5px}
+.chat-message-head b{color:#713b91}.chat-compose button{background:linear-gradient(100deg,#843bb2,#bb65d3);border-radius:12px}
+input,select,textarea{border-color:#eadff1;background:#fdfaff}
+input:focus,select:focus,textarea:focus{border-color:#b66bd3;box-shadow:0 0 0 3px #b66bd31c}
+button{transition:filter .2s,transform .2s}button:hover{filter:brightness(1.04)}
+@media(max-width:1050px){.dash-body{grid-template-columns:215px minmax(0,1fr)}.dash-main{padding:23px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome-art{width:38%}}
+@media(max-width:850px){.page.dashboard-mode{padding:8px}.dashboard{border-radius:19px}.dash-body{display:flex;flex-direction:column}.sidebar{display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:9px 10px;border-left:0;border-bottom:1px solid #eee5f4}.sidebar a{flex:0 0 auto;min-height:40px;padding:10px 13px}.sidebar .side-label{display:none}.dash-main{padding:16px 13px;width:100%}.dash-grid{grid-template-columns:1fr}.welcome{min-height:170px}}
+@media(max-width:560px){.page.dashboard-mode{padding:4px}.dash-top{height:auto;min-height:70px;padding:9px 11px;gap:8px}.dash-brand{gap:8px}.dash-mark{width:39px;height:39px;border-radius:13px;font-size:20px}.dash-brand b{font-size:13px}.dash-brand small{font-size:9px}.profile{gap:7px}.profile b{font-size:10px;max-width:80px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.profile small{display:none}.avatar-upload{width:38px;height:38px}.logout{height:32px;padding:0 9px;font-size:10px}.welcome{min-height:165px;padding:20px;border-radius:18px;align-items:flex-start}.welcome-copy{max-width:76%}.welcome h2{font-size:22px}.welcome p{font-size:10px}.welcome-art{width:48%;left:-12px;opacity:.58}.welcome-art-caption{display:none}.welcome-date{font-size:9px;padding:7px 10px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stats article{min-height:130px;padding:14px;border-radius:16px}.stats strong{font-size:25px}.stats small{font-size:10px}.stat-icon{width:40px;height:40px;border-radius:14px;margin-bottom:10px}.panel-box{padding:15px;border-radius:17px}.panel-head h3{font-size:13px}.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-actions button{font-size:9px;padding:0 6px}.chat-messages{height:48vh;min-height:220px}.chat-compose button{width:82px;font-size:11px}}
+@media(max-width:360px){.dash-brand small{display:none}.profile b{max-width:65px}.stats article{padding:11px}.sidebar a{padding:9px 10px;font-size:10px}}
+
+
+.content-item{padding:17px 2px;border-top:1px solid #f1eaf5}.content-item-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.content-item-head b{font-size:12px;color:#44304f}.content-item p{font-size:12px;line-height:2;color:#766a80;white-space:pre-wrap;overflow-wrap:anywhere;margin:9px 0}.content-item small{font-size:10px;color:#a294aa}.mini-edit{width:auto;height:30px;margin:0 0 0 5px;padding:0 10px;border-radius:8px;background:#f4eaff;color:#713b91;box-shadow:none;font-size:10px;border:1px solid #e8d7f3}.mini-delete{width:auto;height:30px;margin:0;padding:0 10px;border-radius:8px;background:#fff0f0;color:#b42318;box-shadow:none;font-size:10px;border:1px solid #f3d4d4}.content-item select{font-family:Vazirmatn;font-size:10px;border:1px solid #eadff1;border-radius:8px;background:#fcfaff;color:#4a3158}
+
+.account-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}
+.account-form label{display:flex;flex-direction:column;gap:6px;font-size:11px;color:#76677f}
+.account-form input,.account-form select{width:100%;min-width:0;border:1px solid #e7ddec;border-radius:11px;background:#fff;padding:11px;color:#392b42;font:inherit;outline:none}
+.account-form input:focus,.account-form select:focus{border-color:#a86ac7;box-shadow:0 0 0 3px #f4eafa}
+.account-form button,.account-refresh,.account-actions button{border:0;border-radius:10px;padding:10px 13px;background:#754294;color:#fff;font:inherit;font-size:11px;cursor:pointer}
+.account-form button{align-self:end;min-height:40px}.account-form button:disabled{opacity:.6;cursor:wait}
+.account-feedback{font-size:11px;line-height:1.9;color:#806f89;margin:10px 0 0}
+.accounts-list{display:grid;gap:9px;margin-top:12px}
+.account-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #eee7f2;border-radius:13px;background:#fff}
+.account-meta{min-width:0}.account-meta b{display:block;font-size:12px;color:#45324e}.account-meta small{display:block;font-size:10px;color:#97899f;margin-top:4px;overflow-wrap:anywhere}
+.account-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.account-actions button{padding:7px 9px;font-size:10px}.account-actions .danger{background:#f8e9ec;color:#a23b4c}.account-status{font-size:10px;padding:4px 8px;border-radius:20px;background:#e8f6ed;color:#267545}.account-status.off{background:#f8e9ec;color:#a23b4c}
+@media(max-width:600px){.account-form{grid-template-columns:1fr}.account-row{align-items:flex-start;flex-direction:column}.account-actions{justify-content:flex-start}}
+
+</style></head>
+<body><main class="page"><div class="glow"></div><div class="layout">
+<section class="brand" aria-label="نشان عموییان">
+ <div class="logo-stage">
+  <div class="ring"></div><div class="mark">
+   <div class="panel top"></div><div class="panel side"></div><div class="panel bottom"></div><div class="sphere"></div>
+  </div>
+ </div>
+ <div class="wordmark"><span>AMOOYAN</span><i class="mini"></i></div>
+ <p class="tagline">SCHOOL COUNCIL · سامانه شورای مدرسه</p>
+</section>
+<section class="card">
+ <div class="eyebrow">AMOOYAN · SCHOOL COUNCIL</div>
+ <h1>ورود به سامانه</h1><p class="desc">برای ورود به پنل اختصاصی شورای مدرسه، اطلاعات حساب خود را وارد کنید.</p>
+ <form id="login" autocomplete="on">
+  <label for="user">نام کاربری</label><input id="user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="نام کاربری خود را وارد کنید" required>
+  <label for="pass">رمز عبور</label><input id="pass" name="password" type="password" autocomplete="current-password" placeholder="رمز عبور خود را وارد کنید" required>
+  <button id="loginButton">ورود به سامانه</button>
+ </form>
+ <p class="small" id="loginFeedback">برای ورود، نام کاربری و رمز عبور حساب مدرسه را وارد کن.</p>
+</section></div>
+<section id="dashboard" class="dashboard" hidden>
+ <header class="dash-top">
+  <div class="dash-brand"><span class="dash-mark">A</span><div><b>AMOOYAN</b><small>سامانه شورای مدرسه</small></div></div>
+  <div class="profile">
+   <label class="avatar-upload" id="avatarUploadLabel" title="افزودن عکس پروفایل">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20c.8-3.4 3.4-5.2 7.2-5.2s6.4 1.8 7.2 5.2"/></svg>
+    <img id="profilePhoto" alt="عکس پروفایل"><span class="avatar-camera" aria-hidden="true">＋</span>
+    <input id="profilePhotoInput" type="file" accept="image/*" aria-label="انتخاب عکس پروفایل">
+   </label>
+   <div><b id="profileName">عضو شورا</b><small id="profileRole">پنل کاربری</small></div>
+   <button type="button" class="logout" id="logout">خروج</button>
+  </div>
+ </header>
+ <div class="dash-body">
+  <aside class="sidebar">
+   <span class="side-label">منوی اصلی</span>
+   <a class="active" href="#" data-view="overview">▦　 نمای کلی</a>
+   <a href="#" data-view="notices">▤　 اطلاعیه‌ها</a>
+   <a href="#" data-view="events">◷　 برنامه‌ها و رویدادها</a>
+   <a href="#" data-view="ideas">✧　 پیشنهادهای دانش‌آموزی</a>
+   <a href="#" data-view="activities">▣　 فعالیت‌های شورا</a>
+   <a href="#" data-view="chat" id="chatNav">▰　 گفت‌وگوی مشترک</a>
+    <a href="#" data-view="accounts" id="accountsNav" style="display:none">♙　 مدیریت حساب‌ها</a>
+   <span class="side-label second">حساب کاربری</span><a href="#" data-view="settings">⚙　 تنظیمات</a>
+  </aside>
+  <main class="dash-main" id="dashMain">
+   <section class="welcome">
+    <div class="welcome-copy">
+      <span class="dash-kicker">AMOOYAN · SCHOOL COUNCIL</span>
+      <h2>خوش آمدی 👋</h2>
+      <p>به سامانه شورای مدرسه عموییان خوش آمدی؛ با هم برای مدرسه بهتر.</p>
+      <span class="welcome-date">سال تحصیلی ۱۴۰۵–۱۴۰۶</span>
+    </div>
+    <div class="welcome-art" aria-hidden="true">
+      <div class="art-orbit"></div>
+      <svg viewBox="0 0 420 210" role="img" aria-label="">
+        <defs>
+          <linearGradient id="schoolWall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#e7c9f8" stop-opacity=".75"/></linearGradient>
+          <linearGradient id="schoolGlass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6e3594"/><stop offset="1" stop-color="#3b1859"/></linearGradient>
+        </defs>
+        <path d="M30 180 L390 180" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>
+        <path d="M58 86 L210 28 L362 86 V178 H58Z" fill="url(#schoolWall)" stroke="#fff" stroke-opacity=".9" stroke-width="2"/>
+        <path d="M43 88 L210 18 L377 88" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+        <path d="M85 100 H335 V178 H85Z" fill="#d8b5ee" fill-opacity=".35"/>
+        <g fill="url(#schoolGlass)" stroke="#fff" stroke-opacity=".65" stroke-width="3">
+          <rect x="103" y="105" width="42" height="38" rx="4"/><rect x="163" y="105" width="42" height="38" rx="4"/>
+          <rect x="223" y="105" width="42" height="38" rx="4"/><rect x="283" y="105" width="42" height="38" rx="4"/>
+          <rect x="103" y="151" width="42" height="27" rx="4"/><rect x="163" y="151" width="42" height="27" rx="4"/>
+          <rect x="223" y="151" width="42" height="27" rx="4"/><rect x="283" y="151" width="42" height="27" rx="4"/>
+        </g>
+        <path d="M190 143 H230 V180 H190Z" fill="#6b358b" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>
+        <path d="M210 30 V4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        <path d="M211 6 Q240 1 250 17 Q231 30 211 21Z" fill="#f5d7ff"/>
+        <g fill="#fff" fill-opacity=".9"><circle cx="48" cy="44" r="3"/><circle cx="368" cy="38" r="4"/><circle cx="342" cy="62" r="2"/></g>
+      </svg>
+      <div class="welcome-art-caption"><b>AMOOYAN</b><small>با هم برای مدرسه بهتر</small></div>
+    </div>
+  </section>
+   <div class="stats">
+    <article><span class="stat-icon purple"><i>▤</i></span><small>اطلاعیه‌های منتشرشده</small><strong id="statNotices">—</strong><em>در سامانه</em></article>
+    <article><span class="stat-icon pink"><i>◷</i></span><small>رویدادهای پیش‌رو</small><strong id="statEvents">—</strong><em>برنامه‌ریزی‌شده</em></article>
+    <article><span class="stat-icon blue"><i>✧</i></span><small>پیشنهادهای دانش‌آموزی</small><strong id="statIdeas">—</strong><em>ثبت‌شده</em></article>
+    <article><span class="stat-icon purple"><i>♙</i></span><small>اعضای فعال شورا</small><strong id="statMembers">—</strong><em>حساب فعال</em></article>
+   </div>
+   <div class="dash-grid">
+    <section class="panel-box"><div class="panel-head"><div><h3>آخرین اطلاعیه‌ها</h3><p>خبرهای تازه شورای مدرسه</p></div><a href="#" data-view-link="notices">مشاهده همه ←</a></div>
+     <div id="overviewNotices"><p class="demo-note">در حال دریافت اطلاعیه‌ها…</p></div>
+    </section>
+    <section class="panel-box events"><div class="panel-head"><div><h3>رویدادهای پیش‌رو</h3><p>برنامه‌های نزدیک مدرسه</p></div><a href="#" data-view-link="events">تقویم ←</a></div>
+     <div id="overviewEvents"><p class="demo-note">در حال دریافت رویدادها…</p></div>
+    </section>
+   </div>
+   <section class="panel-box quick"><div class="panel-head"><div><h3>دسترسی سریع</h3><p>بخش‌های پرکاربرد سامانه</p></div></div><div class="quick-actions"><button type="button" data-view-link="ideas">＋ ثبت پیشنهاد</button>
+    <button type="button" data-view-link="notices">▤ مشاهده اطلاعیه‌ها</button>
+    <button type="button" data-view-link="events">◷ تقویم برنامه‌ها</button>
+    <button type="button" data-view-link="settings">✉ ارتباط با شورا</button></div></section>
+   <p class="demo-note">آمار و آخرین موارد از اطلاعات ثبت‌شده در سامانه بارگذاری می‌شوند.</p>
+  </main>
+ </div>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// اتصال مستقیم Supabase برای جلوگیری از خطای پیدا نشدن فایل تنظیمات
+(function () {
+  if (!window.supabase || !window.supabase.createClient) {
+    console.error('Supabase JS library did not load.');
+    window.amooyanSupabase = null;
+    return;
+  }
+  const SUPABASE_URL = 'https://ikmzfaonipczxzwnqjba.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_X3ENwOD3lu3Q75mGlvwTyQ_OLwb5ldd';
+  window.amooyanSupabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+})();
+</script>
+<script>
+const loginForm = document.getElementById('login');
+const loginCard = document.querySelector('.card');
+const dashboard = document.getElementById('dashboard');
+const loginFeedback = document.getElementById('loginFeedback');
+const loginButton = document.getElementById('loginButton');
+const mainArea = document.getElementById('dashMain');
+const overviewHTML = mainArea.innerHTML;
+let currentProfile = null;
+let chatSubscription = null;
+
+function showLoginMessage(message, isError = true) {
+  loginFeedback.textContent = message;
+  loginFeedback.style.color = isError ? '#b42318' : '#27834a';
+}
+function escapeChat(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[ch]));
+}
+function formatChatTime(value) {
+  return new Date(value).toLocaleString('fa-IR', {
+    month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'
+  });
+}
+function setDashboard(profile) {
+  currentProfile = profile;
+  document.querySelector('.layout').style.display = 'none';
+  document.querySelector('.page').classList.add('dashboard-mode');
+  dashboard.hidden = false;
+  document.getElementById('profileName').textContent = profile.display_name || profile.username;
+  document.getElementById('profileRole').textContent = profile.role;
+  document.getElementById('accountsNav').style.display =
+    profile.role === 'مدیر سایت' ? 'block' : 'none';
+  document.getElementById('chatNav').style.display = 'block';
+}
+
+// Optional profile image: blank avatar by default; each user may add their own photo.
+(function setupOptionalProfilePhoto(){
+  const picker = document.getElementById('profilePhotoInput');
+  const image = document.getElementById('profilePhoto');
+  const label = document.getElementById('avatarUploadLabel');
+  if (!picker || !image || !label) return;
+  const keyForUser = () => 'amooyan-profile-photo-' + (currentProfile?.username || 'guest');
+  function showPhoto(dataUrl){
+    if (dataUrl) { image.src = dataUrl; label.classList.add('has-photo'); }
+    else { image.removeAttribute('src'); label.classList.remove('has-photo'); }
+  }
+  picker.addEventListener('change', () => {
+    const file = picker.files && picker.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { showLoginMessage('لطفاً یک فایل تصویری انتخاب کن.'); return; }
+    if (file.size > 2 * 1024 * 1024) { showLoginMessage('حجم عکس باید کمتر از ۲ مگابایت باشد.'); picker.value=''; return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      try { localStorage.setItem(keyForUser(), reader.result); showPhoto(reader.result); }
+      catch(e) { showLoginMessage('ذخیره عکس در این مرورگر ممکن نشد؛ یک عکس کم‌حجم‌تر انتخاب کن.'); }
+    };
+    reader.readAsDataURL(file);
+  });
+  const originalSetDashboard = setDashboard;
+  window.setDashboard = setDashboard = function(profile){
+    originalSetDashboard(profile);
+    let saved = null;
+    try { saved = localStorage.getItem(keyForUser()); } catch(e) {}
+    showPhoto(saved);
+  };
+})();
+async function signOut() {
+  const client = window.amooyanSupabase;
+  try {
+    if (chatSubscription && client) {
+      await client.removeChannel(chatSubscription);
+      chatSubscription = null;
+    }
+    if (client) {
+      const { error } = await client.auth.signOut();
+      if (error) throw error;
+    }
+    currentProfile = null;
+    dashboard.hidden = true;
+    document.querySelector('.layout').style.display = 'grid';
+    document.querySelector('.page').classList.remove('dashboard-mode');
+    loginForm.reset();
+    showLoginMessage('با موفقیت خارج شدید.', false);
+  } catch (error) {
+    showLoginMessage('خروج کامل انجام نشد: ' + (error.message || 'خطای نامشخص'));
+  }
+}
+loginForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const client = window.amooyanSupabase;
+  if (!client) {
+    showLoginMessage('کتابخانه یا اتصال Supabase بارگذاری نشده است. اینترنت و دسترسی به cdn.jsdelivr.net را بررسی و صفحه را تازه‌سازی کن.');
+    return;
+  }
+  const username = document.getElementById('user').value.trim().toLowerCase();
+  const password = document.getElementById('pass').value;
+  if (!username || !password) return;
+  loginButton.disabled = true;
+  loginButton.textContent = 'در حال بررسی...';
+  showLoginMessage('در حال اتصال و بررسی حساب...', false);
+  try {
+    // Each account must be created in Supabase Auth with this email alias.
+    const { data: authData, error: authError } = await client.auth.signInWithPassword({
+      email: `${username}@amooyan.local`,
+      password
+    });
+    if (authError) throw authError;
+    const { data: profile, error: profileError } = await client
+      .from('profiles')
+      .select('id, username, display_name, role, active')
+      .eq('id', authData.user.id)
+      .single();
+    if (profileError) throw profileError;
+    if (!profile || !profile.active) {
+      await client.auth.signOut();
+      throw new Error('این حساب غیرفعال است یا پروفایل آن ساخته نشده است.');
+    }
+    setDashboard(profile);
+    showView('overview');
+  } catch (error) {
+    showLoginMessage(error.message === 'Invalid login credentials' ? 'نام کاربری یا رمز عبور اشتباه است.' : (error.message || 'ورود انجام نشد. نام کاربری و رمز را بررسی کنید.'));
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = 'ورود به سامانه';
+  }
+});
+document.getElementById('logout').addEventListener('click', signOut);
+
+// Restore an existing Supabase session after refresh, then verify the active school profile.
+(async function restoreExistingSession(){
+  const client = window.amooyanSupabase;
+  if (!client) return;
+  try {
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    const user = data?.session?.user;
+    if (!user) return;
+    const { data: profile, error: profileError } = await client
+      .from('profiles')
+      .select('id, username, display_name, role, active')
+      .eq('id', user.id)
+      .single();
+    if (profileError) throw profileError;
+    if (!profile || !profile.active) {
+      await client.auth.signOut();
+      showLoginMessage('این حساب فعال نیست یا پروفایل آن در سامانه پیدا نشد.');
+      return;
+    }
+    setDashboard(profile);
+    showView('overview');
+  } catch (error) {
+    console.warn('Session restore failed:', error);
+    showLoginMessage('بازیابی ورود انجام نشد؛ لطفاً دوباره وارد شو.');
+  }
+})();
+
+const contentRoles = ['مدیر سایت', 'مدیر مدرسه', 'معاون پرورشی', 'عضو شورای مدرسه']; // باید با مقدار profiles.role در Supabase یکسان باشد
+function canManageContent() { return !!currentProfile && contentRoles.includes(currentProfile.role); }
+function pageHeader(kicker, title, subtitle) {
+  return `<div class="welcome"><div class="welcome-copy"><span class="dash-kicker">${kicker}</span><h2>${title}</h2><p>${subtitle}</p></div></div>`;
+}
+function contentFeedback(id, text, error=false) {
+  const el=document.getElementById(id); if(el){el.textContent=text;el.style.color=error?'#b42318':'#27834a';}
+}
+function formStyles() { return 'width:100%;border:1px solid #eadff1;border-radius:11px;padding:12px;font:13px Vazirmatn;background:#fdfaff;color:#30223a'; }
+function itemCard(title, body, meta, actions='') {
+  return `<article class="content-item"><div class="content-item-head"><b>${escapeChat(title)}</b>${actions}</div><p>${escapeChat(body || '')}</p><small>${escapeChat(meta || '')}</small></article>`;
+}
+async function getContentRows(table, limit=100) {
+  const {data,error}=await window.amooyanSupabase.from(table).select('*').order('created_at',{ascending:false}).limit(limit);
+  if(error) throw error; return data||[];
+}
+async function removeContentRow(table,id) {
+  if(!confirm('این مورد حذف شود؟')) return;
+  const {error}=await window.amooyanSupabase.from(table).delete().eq('id',id);
+  if(error) alert('حذف انجام نشد: '+error.message); else await loadContentView(currentView);
+}
+let currentView='overview';
+async function loadContentView(view) {
+  const client=window.amooyanSupabase;
+  const manage=canManageContent();
+  const mainArea=document.getElementById('dashMain');
+  const feedbackId='contentFeedback';
+  const loading=`<section class="panel-box"><p class="demo-note">در حال دریافت اطلاعات از پایگاه داده…</p></section>`;
+  if(view==='notices') {
+    mainArea.innerHTML=pageHeader('ANNOUNCEMENTS','اطلاعیه‌ها','اطلاعیه‌های رسمی شورای مدرسه')+
+      (manage?`<section class="panel-box"><div class="panel-head"><div><h3>انتشار اطلاعیه جدید</h3><p>این اطلاعیه پس از ثبت برای کاربران فعال نمایش داده می‌شود.</p></div></div><form id="noticeForm"><label>عنوان اطلاعیه</label><input id="noticeTitle" maxlength="140" required placeholder="عنوان اطلاعیه"><label>متن اطلاعیه</label><textarea id="noticeBody" rows="4" maxlength="4000" required style="${formStyles()}" placeholder="متن کامل اطلاعیه"></textarea><button type="submit">انتشار اطلاعیه</button><p class="demo-note" id="${feedbackId}" role="status"></p></form></section>`:'')+
+      `<section class="panel-box"><div class="panel-head"><div><h3>اطلاعیه‌های منتشرشده</h3><p>آخرین اطلاعیه‌های ثبت‌شده</p></div></div><div id="contentList">${loading}</div></section>`;
+    const form=document.getElementById('noticeForm');
+    if(form) form.addEventListener('submit',async e=>{e.preventDefault();const b=form.querySelector('button');b.disabled=true;const {error}=await client.from('notices').insert({title:document.getElementById('noticeTitle').value.trim(),body:document.getElementById('noticeBody').value.trim(),author_name:currentProfile.display_name||currentProfile.username,created_by:currentProfile.id});b.disabled=false;if(error)contentFeedback(feedbackId,'خطا در ثبت: '+error.message,true);else{form.reset();contentFeedback(feedbackId,'اطلاعیه با موفقیت منتشر شد.');await loadContentView('notices');}});
+    try {const rows=await getContentRows('notices');const list=document.getElementById('contentList');if(list)list.innerHTML=rows.length?rows.map(r=>itemCard(r.title,r.body,`${r.author_name||'شورا'} · ${formatChatTime(r.created_at)}`,manage?`<button class="mini-edit" data-edit-table="notices" data-edit-id="${r.id}">ویرایش</button><button class="mini-delete" data-delete-table="notices" data-delete-id="${r.id}">حذف</button>`:'')).join(''):'<p class="chat-empty">هنوز اطلاعیه‌ای ثبت نشده است.</p>';}catch(e){const list=document.getElementById('contentList');if(list)list.innerHTML=`<p class="demo-note" style="color:#b42318">دریافت اطلاعیه‌ها ممکن نشد: ${escapeChat(e.message)}. دسترسی جدول و سیاست‌های RLS را بررسی کن.</p>`;}
+  }
+  if(view==='events') {
+    mainArea.innerHTML=pageHeader('SCHOOL EVENTS','برنامه‌ها و رویدادها','تقویم برنامه‌های مدرسه')+
+      (manage?`<section class="panel-box"><div class="panel-head"><div><h3>ثبت رویداد جدید</h3><p>تاریخ، ساعت و مکان برگزاری را وارد کن.</p></div></div><form id="eventForm"><label>عنوان برنامه</label><input id="eventTitle" maxlength="140" required placeholder="مثلاً مسابقه علمی"><label>توضیحات</label><textarea id="eventBody" rows="3" maxlength="2500" style="${formStyles()}" placeholder="توضیحات برنامه"></textarea><label>تاریخ</label><input id="eventDate" type="date" required><label>ساعت (اختیاری)</label><input id="eventTime" type="time"><label>مکان</label><input id="eventLocation" maxlength="160" placeholder="محل برگزاری"><button type="submit">ثبت برنامه</button><p class="demo-note" id="${feedbackId}" role="status"></p></form></section>`:'')+
+      `<section class="panel-box"><div class="panel-head"><div><h3>برنامه‌های ثبت‌شده</h3><p>رویدادهای آینده و گذشته</p></div></div><div id="contentList">${loading}</div></section>`;
+    const form=document.getElementById('eventForm');
+    if(form) form.addEventListener('submit',async e=>{e.preventDefault();const b=form.querySelector('button');b.disabled=true;const {error}=await client.from('school_events').insert({title:document.getElementById('eventTitle').value.trim(),details:document.getElementById('eventBody').value.trim(),event_date:document.getElementById('eventDate').value,event_time:document.getElementById('eventTime').value||null,location:document.getElementById('eventLocation').value.trim(),author_name:currentProfile.display_name||currentProfile.username,created_by:currentProfile.id});b.disabled=false;if(error)contentFeedback(feedbackId,'خطا در ثبت: '+error.message,true);else{form.reset();contentFeedback(feedbackId,'برنامه ثبت شد.');await loadContentView('events');}});
+    try {const rows=await getContentRows('school_events');const list=document.getElementById('contentList');if(list)list.innerHTML=rows.length?rows.map(r=>itemCard(r.title,`${r.details||''}${r.location?' · مکان: '+r.location:''}`,`${r.event_date||''}${r.event_time?' · '+r.event_time.slice(0,5):''} · ${r.author_name||'شورا'}`,manage?`<button class="mini-edit" data-edit-table="school_events" data-edit-id="${r.id}">ویرایش</button><button class="mini-delete" data-delete-table="school_events" data-delete-id="${r.id}">حذف</button>`:'')).join(''):'<p class="chat-empty">هنوز برنامه‌ای ثبت نشده است.</p>';}catch(e){const list=document.getElementById('contentList');if(list)list.innerHTML=`<p class="demo-note" style="color:#b42318">دریافت رویدادها ممکن نشد: ${escapeChat(e.message)}. دسترسی جدول و سیاست‌های RLS را بررسی کن.</p>`;}
+  }
+  if(view==='ideas') {
+    mainArea.innerHTML=pageHeader('STUDENT IDEAS','پیشنهادهای دانش‌آموزی','ایده‌هایت را برای بررسی به شورای مدرسه بفرست.')+
+      `<section class="panel-box"><div class="panel-head"><div><h3>ثبت پیشنهاد جدید</h3><p>پیشنهادها با نام کاربری ثبت می‌شوند.</p></div></div><form id="ideaForm"><label>عنوان پیشنهاد</label><input id="ideaTitle" maxlength="140" required placeholder="عنوان کوتاه پیشنهاد"><label>شرح پیشنهاد</label><textarea id="ideaBody" rows="4" maxlength="2500" required style="${formStyles()}" placeholder="ایده‌ات را توضیح بده"></textarea><button type="submit">ارسال برای بررسی</button><p class="demo-note" id="${feedbackId}" role="status"></p></form></section>`+
+      (manage?`<section class="panel-box"><div class="panel-head"><div><h3>پیشنهادهای دریافتی</h3><p>بررسی و تعیین وضعیت پیشنهادها</p></div></div><div id="contentList">${loading}</div></section>`:`<section class="panel-box"><div class="panel-head"><div><h3>پیشنهادهای ثبت‌شده</h3><p>فهرست پیشنهادهای ارسالی</p></div></div><div id="contentList">${loading}</div></section>`);
+    document.getElementById('ideaForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;const {error}=await client.from('student_ideas').insert({title:document.getElementById('ideaTitle').value.trim(),body:document.getElementById('ideaBody').value.trim(),author_name:currentProfile.display_name||currentProfile.username,created_by:currentProfile.id});b.disabled=false;if(error)contentFeedback(feedbackId,'خطا در ارسال: '+error.message,true);else{e.currentTarget.reset();contentFeedback(feedbackId,'پیشنهادت با موفقیت برای شورا ارسال شد.');await loadContentView('ideas');}});
+    try {const rows=await getContentRows('student_ideas');const list=document.getElementById('contentList');if(list)list.innerHTML=rows.length?rows.map(r=>itemCard(r.title,r.body,`${r.author_name||'دانش‌آموز'} · وضعیت: ${r.status==='approved'?'تأییدشده':r.status==='rejected'?'ردشده':'در انتظار بررسی'}`,manage?`<select class="idea-status" data-idea-id="${r.id}" style="width:auto;height:34px;padding:0 7px"><option value="pending" ${r.status==='pending'?'selected':''}>در انتظار</option><option value="approved" ${r.status==='approved'?'selected':''}>تأیید</option><option value="rejected" ${r.status==='rejected'?'selected':''}>رد</option></select>`:'')).join(''):'<p class="chat-empty">هنوز پیشنهادی ثبت نشده است.</p>';}catch(e){const list=document.getElementById('contentList');if(list)list.innerHTML=`<p class="demo-note" style="color:#b42318">دریافت پیشنهادها ممکن نشد: ${escapeChat(e.message)}. دسترسی جدول و سیاست‌های RLS را بررسی کن.</p>`;}
+  }
+  if(view==='activities') {
+    mainArea.innerHTML=pageHeader('COUNCIL ACTIVITIES','فعالیت‌های شورا','گزارش برنامه‌ها، اقدامات و نتایج شورای مدرسه')+
+      (manage?`<section class="panel-box"><div class="panel-head"><div><h3>ثبت فعالیت جدید</h3><p>گزارش کارهای انجام‌شده شورا</p></div></div><form id="activityForm"><label>عنوان فعالیت</label><input id="activityTitle" maxlength="140" required placeholder="عنوان فعالیت"><label>شرح و نتیجه</label><textarea id="activityBody" rows="4" maxlength="3500" required style="${formStyles()}" placeholder="چه کاری انجام شد و نتیجه چه بود؟"></textarea><label>تاریخ انجام</label><input id="activityDate" type="date"><button type="submit">ثبت گزارش فعالیت</button><p class="demo-note" id="${feedbackId}" role="status"></p></form></section>`:'')+
+      `<section class="panel-box"><div class="panel-head"><div><h3>گزارش فعالیت‌ها</h3><p>فعالیت‌های ثبت‌شده در سامانه</p></div></div><div id="contentList">${loading}</div></section>`;
+    const form=document.getElementById('activityForm');
+    if(form) form.addEventListener('submit',async e=>{e.preventDefault();const b=form.querySelector('button');b.disabled=true;const {error}=await client.from('council_activities').insert({title:document.getElementById('activityTitle').value.trim(),body:document.getElementById('activityBody').value.trim(),activity_date:document.getElementById('activityDate').value||null,author_name:currentProfile.display_name||currentProfile.username,created_by:currentProfile.id});b.disabled=false;if(error)contentFeedback(feedbackId,'خطا در ثبت: '+error.message,true);else{form.reset();contentFeedback(feedbackId,'گزارش فعالیت ثبت شد.');await loadContentView('activities');}});
+    try {
+      const rows=await getContentRows('council_activities');
+      const list=document.getElementById('contentList');
+      if(list) list.innerHTML=rows.length ? rows.map(r => itemCard(
+        r.title, r.body, `${r.activity_date||''} · ${r.author_name||'شورا'}`,
+        manage ? `<button class="mini-edit" data-edit-table="council_activities" data-edit-id="${r.id}">ویرایش</button><button class="mini-delete" data-delete-table="council_activities" data-delete-id="${r.id}">حذف</button>` : ''
+      )).join('') : '<p class="chat-empty">هنوز گزارشی ثبت نشده است.</p>';
+    } catch(e) { const list=document.getElementById('contentList'); if(list)list.innerHTML=`<p class="demo-note" style="color:#b42318">دریافت فعالیت‌ها ممکن نشد: ${escapeChat(e.message)}. دسترسی جدول و سیاست‌های RLS را بررسی کن.</p>`; }
+  }
+}
+async function refreshOverview(){
+  const client=window.amooyanSupabase; if(!client)return;
+  const countJobs=[['notices','statNotices'],['school_events','statEvents'],['student_ideas','statIdeas']];
+  await Promise.all(countJobs.map(async ([table,id])=>{const {count,error}=await client.from(table).select('*',{count:'exact',head:true});const el=document.getElementById(id);if(el)el.textContent=error?'—':String(count??0);}));
+  const {count:members}=await client.from('profiles').select('*',{count:'exact',head:true}).eq('active',true);
+  const memberEl=document.getElementById('statMembers');if(memberEl)memberEl.textContent=String(members??'—');
+  try{
+    const [notices,events]=await Promise.all([getContentRows('notices',3),client.from('school_events').select('*').gte('event_date',new Date().toISOString().slice(0,10)).order('event_date',{ascending:true}).limit(3)]);
+    const noticeEl=document.getElementById('overviewNotices');if(noticeEl)noticeEl.innerHTML=notices.length?notices.map((r,i)=>`<div class="notice"><span class="notice-dot ${i===1?'pink-dot':i===2?'blue-dot':''}"></span><div><b>${escapeChat(r.title)}</b><small>${escapeChat(r.author_name||'شورا')} · ${escapeChat(formatChatTime(r.created_at))}</small></div></div>`).join(''):'<p class="chat-empty">هنوز اطلاعیه‌ای ثبت نشده است.</p>';
+    const eventEl=document.getElementById('overviewEvents');if(eventEl){if(events.error)throw events.error;eventEl.innerHTML=(events.data||[]).length?events.data.map(r=>`<div class="event"><span class="event-date"><b>${escapeChat(new Date(r.event_date+'T00:00:00').toLocaleDateString('fa-IR',{day:'numeric'}))}</b><small>${escapeChat(new Date(r.event_date+'T00:00:00').toLocaleDateString('fa-IR',{month:'short'}))}</small></span><div><b>${escapeChat(r.title)}</b><small>${escapeChat([r.location,r.event_time?r.event_time.slice(0,5):''].filter(Boolean).join(' · ')||'جزئیات برنامه در سامانه')}</small></div></div>`).join(''):'<p class="chat-empty">رویداد پیش‌رویی ثبت نشده است.</p>';}
+  }catch(e){const n=document.getElementById('overviewNotices');if(n)n.innerHTML='<p class="demo-note">اطلاعات نمای کلی پس از راه‌اندازی جداول نمایش داده می‌شود.</p>';}
+}
+const pageContent = {
+  chat: `<div class="welcome"><div class="welcome-copy"><span class="dash-kicker">COUNCIL CHAT</span><h2>گفت‌وگوی مشترک</h2><p>گفت‌وگوی اعضای مجاز شورا و مسئولان</p></div></div><section class="panel-box chat-panel"><div class="chat-info">در حال آماده‌سازی گفت‌وگو…</div><div id="chatMessages" class="chat-messages" aria-live="polite"></div><form id="chatForm" class="chat-compose"><input id="chatInput" maxlength="1500" autocomplete="off" placeholder="پیامت را بنویس…" required><button type="submit">ارسال پیام</button></form></section>`,
+  accounts: `<div class="welcome"><div class="welcome-copy"><span class="dash-kicker">ACCOUNT CONTROL</span><h2>مدیریت حساب‌ها</h2><p>ساخت حساب، تغییر نقش، فعال‌سازی و بازنشانی رمز عبور</p></div></div>
+  <section class="panel-box account-create-panel"><div class="panel-head"><h3>ساخت حساب جدید</h3><span class="demo-note">ویژه مدیر سایت</span></div>
+   <form id="accountCreateForm" class="account-form">
+    <label>نام کاربری<input id="newAccountUsername" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]+" placeholder="مثلاً council16" autocomplete="off"></label>
+    <label>نام نمایشی<input id="newAccountDisplay" required maxlength="80" placeholder="نام و نام خانوادگی"></label>
+    <label>نقش<select id="newAccountRole" required><option value="عضو شورای مدرسه">عضو شورای مدرسه</option><option value="شهردار">شهردار</option><option value="مدیر مدرسه">مدیر مدرسه</option><option value="معاون پرورشی">معاون پرورشی</option><option value="مدیر سایت">مدیر سایت</option></select></label>
+    <label>رمز عبور موقت<input id="newAccountPassword" type="password" required minlength="12" autocomplete="new-password" placeholder="حداقل ۱۲ نویسه"></label>
+    <button type="submit" id="createAccountButton">ساخت حساب</button>
+   </form><p id="accountCreateFeedback" class="account-feedback" aria-live="polite"></p>
+  </section>
+  <section class="panel-box"><div class="panel-head"><h3>فهرست کاربران</h3><button type="button" class="account-refresh" id="refreshAccounts">بروزرسانی</button></div><p id="accountsFeedback" class="account-feedback" aria-live="polite">در حال دریافت فهرست کاربران…</p><div id="accountsList" class="accounts-list"></div></section>`, 
+  settings: `<div class="welcome"><div class="welcome-copy"><span class="dash-kicker">ACCOUNT SETTINGS</span><h2>تنظیمات حساب</h2><p>اطلاعات حساب کاربری</p></div></div><section class="panel-box"><p style="font-size:12px;line-height:2;color:#897d90">نام: <b>${escapeChat(currentProfile?.display_name || currentProfile?.username || '')}</b><br>نام کاربری: <b>${escapeChat(currentProfile?.username || '')}</b><br>نقش: <b>${escapeChat(currentProfile?.role || '')}</b></p><p class="demo-note">عکس پروفایل طبق تصمیم قبلی فقط محلی است و در Supabase ذخیره نمی‌شود.</p></section>`
+};
+function showView(view) {
+  currentView=view;
+  if (view === 'overview') mainArea.innerHTML = overviewHTML;
+  else if (['notices','events','ideas','activities'].includes(view)) { mainArea.innerHTML=''; loadContentView(view); }
+  else mainArea.innerHTML = pageContent[view] || `<section class="panel-box"><h2>بخش پیدا نشد</h2><p>این صفحه در سامانه تعریف نشده است.</p></section>`;
+  document.querySelectorAll('.sidebar a[data-view]').forEach(a => a.classList.toggle('active', a.dataset.view === view));
+  if (view === 'chat') setupChat();
+  if (view === 'accounts') loadAccounts();
+  if (view === 'overview') refreshOverview();
+}
+// Secure account management: all privileged operations run in the protected Edge Function.
+function accountMessage(id, message, isError=false){const el=document.getElementById(id);if(el){el.textContent=message;el.style.color=isError?'#b42318':'#27834a';}}
+// Supabase Function URL supplied by the user ends in /bright-function.
+// The deployed function slug (not its dashboard display label) is used here.
+const AMOOYAN_ACCOUNT_FUNCTION_SLUG = 'bright-function';
+async function callAccountFunction(payload){
+  const client=window.amooyanSupabase;
+  if(!client) throw new Error('اتصال Supabase برقرار نیست.');
+  const {data,error}=await client.functions.invoke(AMOOYAN_ACCOUNT_FUNCTION_SLUG,{body:payload});
+  if(error){
+    let detail=error.message||'خطا در ارتباط با تابع مدیریت حساب‌ها. آدرس تابع و انتشار آن را بررسی کن.';
+    try{const ctx=error.context;if(ctx&&typeof ctx.json==='function'){const body=await ctx.json();if(body?.error)detail=body.error;}}catch(_){}
+    throw new Error(detail);
+  }
+  if(data?.error) throw new Error(data.error);
+  return data;
+}
+async function loadAccounts(){
+  if(!currentProfile||currentProfile.role!=='مدیر سایت')return;
+  const list=document.getElementById('accountsList');
+  if(!list)return;
+  accountMessage('accountsFeedback','در حال دریافت فهرست کاربران…');
+  try{
+    const result=await callAccountFunction({action:'list'});
+    const users=result.users||[];
+    accountMessage('accountsFeedback',`${users.length} حساب در سامانه ثبت شده است.`,false);
+    list.innerHTML=users.map(user=>`<article class="account-row" data-account-id="${escapeChat(user.id)}">
+      <div class="account-meta"><b>${escapeChat(user.display_name||user.username)} <span class="account-status ${user.active?'':'off'}">${user.active?'فعال':'غیرفعال'}</span></b>
+      <small>@${escapeChat(user.username)} · ${escapeChat(user.role)}</small></div>
+      <div class="account-actions"><button type="button" data-account-action="role" data-user-id="${escapeChat(user.id)}" data-role="${escapeChat(user.role)}">تغییر نقش</button>
+      <button type="button" data-account-action="password" data-user-id="${escapeChat(user.id)}">تغییر رمز</button>
+      <button type="button" class="${user.active?'danger':''}" data-account-action="active" data-user-id="${escapeChat(user.id)}" data-active="${user.active?'true':'false'}">${user.active?'غیرفعال‌کردن':'فعال‌کردن'}</button></div>
+    </article>`).join('')||'<p class="demo-note">هنوز حسابی ثبت نشده است.</p>';
+  }catch(error){accountMessage('accountsFeedback',error.message||'دریافت کاربران ناموفق بود.',true);list.innerHTML='';}
+}
+mainArea.addEventListener('submit',async event=>{
+  if(event.target.id!=='accountCreateForm')return;
+  event.preventDefault();
+  if(currentProfile?.role!=='مدیر سایت'){accountMessage('accountCreateFeedback','دسترسی مجاز نیست.',true);return;}
+  const button=document.getElementById('createAccountButton');button.disabled=true;button.textContent='در حال ساخت…';
+  try{
+    await callAccountFunction({action:'create',username:document.getElementById('newAccountUsername').value.trim().toLowerCase(),display_name:document.getElementById('newAccountDisplay').value.trim(),role:document.getElementById('newAccountRole').value,password:document.getElementById('newAccountPassword').value});
+    event.target.reset();accountMessage('accountCreateFeedback','حساب با موفقیت ساخته شد. رمز را به‌صورت خصوصی به صاحب حساب تحویل بده.',false);await loadAccounts();
+  }catch(error){accountMessage('accountCreateFeedback',error.message,true);}
+  finally{button.disabled=false;button.textContent='ساخت حساب';}
+});
+mainArea.addEventListener('click',async event=>{
+  const refresh=event.target.closest('#refreshAccounts');if(refresh){await loadAccounts();return;}
+  const button=event.target.closest('[data-account-action]');if(!button)return;
+  if(currentProfile?.role!=='مدیر سایت'){alert('دسترسی مجاز نیست.');return;}
+  const userId=button.dataset.userId, action=button.dataset.accountAction;
+  try{
+    if(action==='active'){
+      const next=button.dataset.active!=='true';
+      if(!confirm(next?'این حساب فعال شود؟':'این حساب غیرفعال شود؟'))return;
+      await callAccountFunction({action:'set_active',user_id:userId,active:next});
+    }else if(action==='role'){
+      const roles=['عضو شورای مدرسه','شهردار','مدیر مدرسه','معاون پرورشی','مدیر سایت'];
+      const current=button.dataset.role;const answer=prompt('نقش جدید را دقیقاً از میان این موارد وارد کن:\n'+roles.join('\n'),current);
+      if(answer===null)return;if(!roles.includes(answer)){alert('نقش واردشده معتبر نیست.');return;}
+      await callAccountFunction({action:'update_role',user_id:userId,role:answer});
+    }else if(action==='password'){
+      const password=prompt('رمز عبور جدید را وارد کن (حداقل ۱۲ نویسه):');if(password===null)return;
+      if(password.length<12){alert('رمز باید حداقل ۱۲ نویسه داشته باشد.');return;}
+      await callAccountFunction({action:'reset_password',user_id:userId,password});
+      alert('رمز عبور تغییر کرد. آن را به‌صورت خصوصی به صاحب حساب تحویل بده.');
+    }
+    await loadAccounts();
+  }catch(error){alert(error.message||'عملیات انجام نشد.');}
+});
+// Actions for dynamic content lists
+mainArea.addEventListener('click', async event => {
+  const del=event.target.closest('[data-delete-table]');
+  if(del) { await removeContentRow(del.dataset.deleteTable,del.dataset.deleteId); return; }
+  const edit=event.target.closest('[data-edit-table]'); if(!edit)return;
+  const table=edit.dataset.editTable, id=edit.dataset.editId;
+  const fields=table==='notices'?['title','body']:table==='school_events'?['title','details','event_date','event_time','location']:['title','body'];
+  const {data,error}=await window.amooyanSupabase.from(table).select('*').eq('id',id).single();
+  if(error||!data){alert('اطلاعات برای ویرایش دریافت نشد.');return;}
+  const labels={title:'عنوان',body:'متن',details:'توضیحات',event_date:'تاریخ (YYYY-MM-DD)',event_time:'ساعت (HH:MM)',location:'مکان'};
+  const changes={};
+  for(const field of fields){const value=prompt(labels[field]||field,data[field]||'');if(value===null)return;changes[field]=value.trim()||null;}
+  if(!changes.title||((changes.body===null)&&fields.includes('body'))){alert('عنوان و متن نمی‌توانند خالی باشند.');return;}
+  const {error:updateError}=await window.amooyanSupabase.from(table).update(changes).eq('id',id);
+  if(updateError)alert('ویرایش انجام نشد: '+updateError.message);else await loadContentView(currentView);
+});
+mainArea.addEventListener('change', async event => {
+  const select=event.target.closest('.idea-status'); if(!select)return;
+  const {error}=await window.amooyanSupabase.from('student_ideas').update({status:select.value}).eq('id',select.dataset.ideaId);
+  if(error){alert('تغییر وضعیت انجام نشد: '+error.message);return;} await loadContentView('ideas');
+});
+async function setupChat() {
+  const client = window.amooyanSupabase;
+  const messagesEl = document.getElementById('chatMessages');
+  const info = document.querySelector('.chat-info');
+  if (!messagesEl || !info || !document.getElementById('chatForm')) return;
+  if (!client || !currentProfile) {
+    info.textContent = 'اتصال Supabase یا ورود کاربر برقرار نیست.';
+    return;
+  }
+  info.textContent = 'پیام‌ها برای همه اعضای واردشده و فعال شورا به‌صورت زنده نمایش داده می‌شوند.';
+  const renderMessages = rows => {
+    messagesEl.innerHTML = rows.length
+      ? rows.map(message => `<div class="chat-message">
+          <div class="chat-message-head"><b>${escapeChat(message.display_name || message.username || 'کاربر')}</b>
+          <small>${escapeChat(formatChatTime(message.created_at))}</small></div>
+          <p>${escapeChat(message.message)}</p></div>`).join('')
+      : '<div class="chat-empty">هنوز پیامی ثبت نشده؛ اولین پیام را بنویس.</div>';
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  };
+  const loadMessages = async () => {
+    const { data, error } = await client.from('chat_messages')
+      .select('id, message, created_at, user_id')
+      .order('created_at', { ascending: true }).limit(100);
+    if (error) {
+      info.textContent = 'خطا در دریافت پیام‌ها: ' + error.message;
+      return;
+    }
+    const ids = [...new Set((data || []).map(x => x.user_id))];
+    let profiles = {};
+    if (ids.length) {
+      const { data: people } = await client.from('profiles')
+        .select('id, username, display_name').in('id', ids);
+      (people || []).forEach(p => profiles[p.id] = p);
+    }
+    renderMessages((data || []).map(m => ({
+      ...m, ...(profiles[m.user_id] || {})
+    })));
+  };
+  await loadMessages();
+  if (chatSubscription) await client.removeChannel(chatSubscription);
+  chatSubscription = client.channel('amooyan-chat-live')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages' }, loadMessages)
+    .subscribe();
+  document.getElementById('chatForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    if (!message) return;
+    const sendButton = event.submitter || event.target.querySelector('button');
+    if (sendButton.disabled) return;
+    sendButton.disabled = true;
+    const { error } = await client.from('chat_messages').insert({
+      user_id: currentProfile.id,
+      message
+    });
+    sendButton.disabled = false;
+    if (error) {
+      info.textContent = 'پیام ارسال نشد: ' + error.message;
+      return;
+    }
+    input.value = '';
+    await loadMessages();
+  });
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest('[data-view], [data-view-link]');
+  if (link) {
+    event.preventDefault();
+    showView(link.dataset.view || link.dataset.viewLink);
+  }
+});
+</script>
+<!-- AMOOYAN Supabase-connected build: notices, events, ideas, activities, chat, auth -->
+</body></html>
