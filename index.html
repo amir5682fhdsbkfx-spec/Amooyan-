@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#40204f"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./amooyan-icon.svg" type="image/svg+xml">
 <title>AMOOYAN | سامانه شورای مدرسه عموییان</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
@@ -411,6 +411,8 @@ button{transition:filter .2s,transform .2s}button:hover{filter:brightness(1.04)}
    <a href="#" data-view="ideas">✧　 پیشنهادهای دانش‌آموزی</a>
    <a href="#" data-view="activities">▣　 فعالیت‌های شورا</a>
    <a href="#" data-view="chat" id="chatNav">▰　 گفت‌وگوی مشترک</a>
+   <a href="#" data-view="polls">◉　 نظرسنجی و رأی‌گیری</a>
+   <a href="#" data-view="search">⌕　 جست‌وجوی سراسری</a>
     <a href="#" data-view="accounts" id="accountsNav" style="display:none">♙　 مدیریت حساب‌ها</a>
    <span class="side-label second">حساب کاربری</span><a href="#" data-view="settings">⚙　 تنظیمات</a>
   </aside>
@@ -495,8 +497,6 @@ const loginButton = document.getElementById('loginButton');
 const mainArea = document.getElementById('dashMain');
 const overviewHTML = mainArea.innerHTML;
 let currentProfile = null;
-let chatSubscription = null;
-
 function showLoginMessage(message, isError = true) {
   loginFeedback.textContent = message;
   loginFeedback.style.color = isError ? '#b42318' : '#27834a';
@@ -511,7 +511,7 @@ function formatChatTime(value) {
     month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'
   });
 }
-function setDashboard(profile) {
+function unusedSetDashboard(profile) {
   currentProfile = profile;
   document.querySelector('.layout').style.display = 'none';
   document.querySelector('.page').classList.add('dashboard-mode');
@@ -523,39 +523,9 @@ function setDashboard(profile) {
   document.getElementById('chatNav').style.display = 'block';
 }
 
-// Optional profile image: blank avatar by default; each user may add their own photo.
-(function setupOptionalProfilePhoto(){
-  const picker = document.getElementById('profilePhotoInput');
-  const image = document.getElementById('profilePhoto');
-  const label = document.getElementById('avatarUploadLabel');
-  if (!picker || !image || !label) return;
-  const keyForUser = () => 'amooyan-profile-photo-' + (currentProfile?.username || 'guest');
-  function showPhoto(dataUrl){
-    if (dataUrl) { image.src = dataUrl; label.classList.add('has-photo'); }
-    else { image.removeAttribute('src'); label.classList.remove('has-photo'); }
-  }
-  picker.addEventListener('change', () => {
-    const file = picker.files && picker.files[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) { showLoginMessage('لطفاً یک فایل تصویری انتخاب کن.'); return; }
-    if (file.size > 2 * 1024 * 1024) { showLoginMessage('حجم عکس باید کمتر از ۲ مگابایت باشد.'); picker.value=''; return; }
-    const reader = new FileReader();
-    reader.onload = () => {
-      try { localStorage.setItem(keyForUser(), reader.result); showPhoto(reader.result); }
-      catch(e) { showLoginMessage('ذخیره عکس در این مرورگر ممکن نشد؛ یک عکس کم‌حجم‌تر انتخاب کن.'); }
-    };
-    reader.readAsDataURL(file);
-  });
-  const originalSetDashboard = setDashboard;
-  window.setDashboard = setDashboard = function(profile){
-    originalSetDashboard(profile);
-    let saved = null;
-    try { saved = localStorage.getItem(keyForUser()); } catch(e) {}
-    showPhoto(saved);
-  };
-})();
 async function signOut() {
   const client = window.amooyanSupabase;
+  if (presenceChannel && client) { await client.removeChannel(presenceChannel); presenceChannel = null; }
   try {
     if (chatSubscription && client) {
       await client.removeChannel(chatSubscription);
@@ -666,7 +636,7 @@ async function removeContentRow(table,id) {
   if(error) alert('حذف انجام نشد: '+error.message); else await loadContentView(currentView);
 }
 let currentView='overview';
-async function loadContentView(view) {
+async function baseLoadContentView(view) {
   const client=window.amooyanSupabase;
   const manage=canManageContent();
   const mainArea=document.getElementById('dashMain');
@@ -693,7 +663,7 @@ async function loadContentView(view) {
       `<section class="panel-box"><div class="panel-head"><div><h3>ثبت پیشنهاد جدید</h3><p>پیشنهادها با نام کاربری ثبت می‌شوند.</p></div></div><form id="ideaForm"><label>عنوان پیشنهاد</label><input id="ideaTitle" maxlength="140" required placeholder="عنوان کوتاه پیشنهاد"><label>شرح پیشنهاد</label><textarea id="ideaBody" rows="4" maxlength="2500" required style="${formStyles()}" placeholder="ایده‌ات را توضیح بده"></textarea><button type="submit">ارسال برای بررسی</button><p class="demo-note" id="${feedbackId}" role="status"></p></form></section>`+
       (manage?`<section class="panel-box"><div class="panel-head"><div><h3>پیشنهادهای دریافتی</h3><p>بررسی و تعیین وضعیت پیشنهادها</p></div></div><div id="contentList">${loading}</div></section>`:`<section class="panel-box"><div class="panel-head"><div><h3>پیشنهادهای ثبت‌شده</h3><p>فهرست پیشنهادهای ارسالی</p></div></div><div id="contentList">${loading}</div></section>`);
     document.getElementById('ideaForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;const {error}=await client.from('student_ideas').insert({title:document.getElementById('ideaTitle').value.trim(),body:document.getElementById('ideaBody').value.trim(),author_name:currentProfile.display_name||currentProfile.username,created_by:currentProfile.id});b.disabled=false;if(error)contentFeedback(feedbackId,'خطا در ارسال: '+error.message,true);else{e.currentTarget.reset();contentFeedback(feedbackId,'پیشنهادت با موفقیت برای شورا ارسال شد.');await loadContentView('ideas');}});
-    try {const rows=await getContentRows('student_ideas');const list=document.getElementById('contentList');if(list)list.innerHTML=rows.length?rows.map(r=>itemCard(r.title,r.body,`${r.author_name||'دانش‌آموز'} · وضعیت: ${r.status==='approved'?'تأییدشده':r.status==='rejected'?'ردشده':'در انتظار بررسی'}`,manage?`<select class="idea-status" data-idea-id="${r.id}" style="width:auto;height:34px;padding:0 7px"><option value="pending" ${r.status==='pending'?'selected':''}>در انتظار</option><option value="approved" ${r.status==='approved'?'selected':''}>تأیید</option><option value="rejected" ${r.status==='rejected'?'selected':''}>رد</option></select>`:'')).join(''):'<p class="chat-empty">هنوز پیشنهادی ثبت نشده است.</p>';}catch(e){const list=document.getElementById('contentList');if(list)list.innerHTML=`<p class="demo-note" style="color:#b42318">دریافت پیشنهادها ممکن نشد: ${escapeChat(e.message)}. دسترسی جدول و سیاست‌های RLS را بررسی کن.</p>`;}
+    try {const rows=await getContentRows('student_ideas');const list=document.getElementById('contentList');if(list)list.innerHTML=rows.length?rows.map(r=>itemCard(r.title,r.body,`${r.author_name||'دانش‌آموز'} · وضعیت: ${r.status==='approved'?'تأییدشده':r.status==='rejected'?'ردشده':'در انتظار بررسی'}`,manage?`<select class="idea-status" data-idea-id="${r.id}" style="width:auto;height:34px;padding:0 7px"><option value="pending" ${r.status==='pending'?'selected':''}>در انتظار</option><option value="approved" ${r.status==='approved'?'selected':''}>تأیید</option><option value="rejected" ${r.status==='rejected'?'selected':''}>رد</option></select>`:`<button class="amo-btn secondary" data-vote-idea="${r.id}">👍 رأی به پیشنهاد</button>`)).join(''):'<p class="chat-empty">هنوز پیشنهادی ثبت نشده است.</p>';}catch(e){const list=document.getElementById('contentList');if(list)list.innerHTML=`<p class="demo-note" style="color:#b42318">دریافت پیشنهادها ممکن نشد: ${escapeChat(e.message)}. دسترسی جدول و سیاست‌های RLS را بررسی کن.</p>`;}
   }
   if(view==='activities') {
     mainArea.innerHTML=pageHeader('COUNCIL ACTIVITIES','فعالیت‌های شورا','گزارش برنامه‌ها، اقدامات و نتایج شورای مدرسه')+
@@ -738,7 +708,7 @@ const pageContent = {
   <section class="panel-box"><div class="panel-head"><h3>فهرست کاربران</h3><button type="button" class="account-refresh" id="refreshAccounts">بروزرسانی</button></div><p id="accountsFeedback" class="account-feedback" aria-live="polite">در حال دریافت فهرست کاربران…</p><div id="accountsList" class="accounts-list"></div></section>`, 
   settings: `<div class="welcome"><div class="welcome-copy"><span class="dash-kicker">ACCOUNT SETTINGS</span><h2>تنظیمات حساب</h2><p>اطلاعات حساب کاربری</p></div></div><section class="panel-box"><p style="font-size:12px;line-height:2;color:#897d90">نام: <b>${escapeChat(currentProfile?.display_name || currentProfile?.username || '')}</b><br>نام کاربری: <b>${escapeChat(currentProfile?.username || '')}</b><br>نقش: <b>${escapeChat(currentProfile?.role || '')}</b></p><p class="demo-note">عکس پروفایل طبق تصمیم قبلی فقط محلی است و در Supabase ذخیره نمی‌شود.</p></section>`
 };
-function showView(view) {
+function baseShowView(view) {
   currentView=view;
   if (view === 'overview') mainArea.innerHTML = overviewHTML;
   else if (['notices','events','ideas','activities'].includes(view)) { mainArea.innerHTML=''; loadContentView(view); }
@@ -839,77 +809,157 @@ mainArea.addEventListener('change', async event => {
   const {error}=await window.amooyanSupabase.from('student_ideas').update({status:select.value}).eq('id',select.dataset.ideaId);
   if(error){alert('تغییر وضعیت انجام نشد: '+error.message);return;} await loadContentView('ideas');
 });
-async function setupChat() {
-  const client = window.amooyanSupabase;
-  const messagesEl = document.getElementById('chatMessages');
-  const info = document.querySelector('.chat-info');
-  if (!messagesEl || !info || !document.getElementById('chatForm')) return;
-  if (!client || !currentProfile) {
-    info.textContent = 'اتصال Supabase یا ورود کاربر برقرار نیست.';
-    return;
-  }
-  info.textContent = 'پیام‌ها برای همه اعضای واردشده و فعال شورا به‌صورت زنده نمایش داده می‌شوند.';
-  const renderMessages = rows => {
-    messagesEl.innerHTML = rows.length
-      ? rows.map(message => `<div class="chat-message">
-          <div class="chat-message-head"><b>${escapeChat(message.display_name || message.username || 'کاربر')}</b>
-          <small>${escapeChat(formatChatTime(message.created_at))}</small></div>
-          <p>${escapeChat(message.message)}</p></div>`).join('')
-      : '<div class="chat-empty">هنوز پیامی ثبت نشده؛ اولین پیام را بنویس.</div>';
-    messagesEl.scrollTop = messagesEl.scrollHeight;
-  };
-  const loadMessages = async () => {
-    const { data, error } = await client.from('chat_messages')
-      .select('id, message, created_at, user_id')
-      .order('created_at', { ascending: true }).limit(100);
-    if (error) {
-      info.textContent = 'خطا در دریافت پیام‌ها: ' + error.message;
-      return;
+// AMOOYAN feature completion layer
+let chatSubscription = null;
+let presenceChannel = null;
+let presenceInterval = null;
+let currentPolls = [];
+
+function addTopControls(){
+  if(document.getElementById('amooyanTopControls')) return;
+  const header=document.querySelector('.dash-top');
+  if(!header) return;
+  const box=document.createElement('div'); box.id='amooyanTopControls'; box.className='amo-top-controls';
+  box.innerHTML='<button type="button" id="themeToggle" class="amo-tool-btn">☾ حالت تاریک</button>';
+  header.appendChild(box);
+  document.getElementById('themeToggle').addEventListener('click',toggleTheme);
+  const saved=localStorage.getItem('amooyan-theme'); if(saved==='dark') document.body.classList.add('amo-dark'); updateThemeButton();
+}
+function toggleTheme(){document.body.classList.toggle('amo-dark');localStorage.setItem('amooyan-theme',document.body.classList.contains('amo-dark')?'dark':'light');updateThemeButton();}
+function updateThemeButton(){const b=document.getElementById('themeToggle');if(b)b.textContent=document.body.classList.contains('amo-dark')?'☀ حالت روشن':'☾ حالت تاریک';}
+function setDashboard(profile){
+  currentProfile=profile;
+  document.querySelector('.layout').style.display='none';
+  document.querySelector('.page').classList.add('dashboard-mode');
+  dashboard.hidden=false;
+  document.getElementById('profileName').textContent=profile.display_name||profile.username;
+  document.getElementById('profileRole').textContent=profile.role;
+  document.getElementById('accountsNav').style.display=profile.role==='مدیر سایت'?'block':'none';
+  document.getElementById('chatNav').style.display='block';
+  addTopControls();
+}
+
+// Replace content view renderer with the existing implementation plus robust additions.
+const originalLoadContentView=baseLoadContentView;
+async function loadIdeasWithVotes(){
+  const client=window.amooyanSupabase, manage=canManageContent();
+  const rows=await getContentRows('student_ideas');
+  const list=document.getElementById('contentList'); if(!list)return;
+  const {data:votes}=await client.from('amooyan_idea_votes').select('idea_id,user_id');
+  const voteRows=votes||[];
+  list.innerHTML=rows.map(r=>{
+    const count=voteRows.filter(v=>String(v.idea_id)===String(r.id)).length;
+    const voted=voteRows.some(v=>String(v.idea_id)===String(r.id)&&v.user_id===currentProfile.id);
+    const status=r.status||'ثبت‌شده';
+    const statusLabel=({'pending':'در حال بررسی','approved':'تأییدشده','rejected':'ردشده','done':'اجراشده','ثبت‌شده':'ثبت‌شده','در حال بررسی':'در حال بررسی','تأییدشده':'تأییدشده','ردشده':'ردشده','اجراشده':'اجراشده'})[status]||status;
+    const statusControl=manage?`<select class="idea-status" data-idea-id="${escapeChat(r.id)}"><option value="ثبت‌شده" ${status==='ثبت‌شده'?'selected':''}>ثبت‌شده</option><option value="در حال بررسی" ${status==='در حال بررسی'?'selected':''}>در حال بررسی</option><option value="تأییدشده" ${status==='تأییدشده'?'selected':''}>تأییدشده</option><option value="ردشده" ${status==='ردشده'?'selected':''}>ردشده</option><option value="اجراشده" ${status==='اجراشده'?'selected':''}>اجراشده</option></select>`:'';
+    return itemCard(r.title,r.body,`${r.author_name||'دانش‌آموز'} · وضعیت: ${statusLabel} · ${count} رأی`,`${statusControl}<button type="button" class="mini-edit" data-vote-idea="${escapeChat(r.id)}" ${voted?'disabled':''}>${voted?'رأی ثبت شد':'👍 رأی دادن'}</button>`);
+  }).join('')||'<p class="chat-empty">هنوز پیشنهادی ثبت نشده است.</p>';
+}
+async function loadContentView(view){
+  await originalLoadContentView(view);
+  if(view==='ideas') { try{await loadIdeasWithVotes();}catch(e){console.warn('Idea voting:',e);} }
+}
+
+async function showGlobalSearch(){
+  mainArea.innerHTML=pageHeader('SITE SEARCH','جست‌وجوی سراسری','جست‌وجو در اطلاعیه‌ها، برنامه‌ها، پیشنهادها و فعالیت‌های شورا')+
+  `<section class="panel-box"><input id="globalSearchInput" type="search" placeholder="عبارت موردنظر را بنویس…" style="${formStyles()}"><p class="demo-note">حداقل دو نویسه وارد کن.</p><div id="globalSearchResults"></div></section>`;
+  const input=document.getElementById('globalSearchInput');
+  input.addEventListener('input',async()=>{
+    const q=input.value.trim().toLocaleLowerCase('fa'); const out=document.getElementById('globalSearchResults');
+    if(q.length<2){out.innerHTML='';return;}
+    out.innerHTML='<p class="demo-note">در حال جست‌وجو…</p>';
+    const specs=[['notices','اطلاعیه‌ها',['title','body']],['school_events','برنامه‌ها',['title','details','location']],['student_ideas','پیشنهادها',['title','body']],['council_activities','فعالیت‌های شورا',['title','body']]];
+    const found=[];
+    for(const [table,label,fields] of specs){
+      try{const rows=await getContentRows(table,150);for(const r of rows){const hay=fields.map(f=>r[f]||'').join(' ').toLocaleLowerCase('fa');if(hay.includes(q))found.push({label,title:r.title,body:r.body||r.details||r.location||'',date:r.created_at});}}catch(e){console.warn('Search table',table,e.message);}
     }
-    const ids = [...new Set((data || []).map(x => x.user_id))];
-    let profiles = {};
-    if (ids.length) {
-      const { data: people } = await client.from('profiles')
-        .select('id, username, display_name').in('id', ids);
-      (people || []).forEach(p => profiles[p.id] = p);
-    }
-    renderMessages((data || []).map(m => ({
-      ...m, ...(profiles[m.user_id] || {})
-    })));
-  };
-  await loadMessages();
-  if (chatSubscription) await client.removeChannel(chatSubscription);
-  chatSubscription = client.channel('amooyan-chat-live')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages' }, loadMessages)
-    .subscribe();
-  document.getElementById('chatForm').addEventListener('submit', async event => {
-    event.preventDefault();
-    const input = document.getElementById('chatInput');
-    const message = input.value.trim();
-    if (!message) return;
-    const sendButton = event.submitter || event.target.querySelector('button');
-    if (sendButton.disabled) return;
-    sendButton.disabled = true;
-    const { error } = await client.from('chat_messages').insert({
-      user_id: currentProfile.id,
-      message
-    });
-    sendButton.disabled = false;
-    if (error) {
-      info.textContent = 'پیام ارسال نشد: ' + error.message;
-      return;
-    }
-    input.value = '';
-    await loadMessages();
+    out.innerHTML=found.length?found.map(x=>itemCard(x.title,x.body,x.label+' · '+(x.date?formatChatTime(x.date):''))).join(''):'<p class="chat-empty">نتیجه‌ای پیدا نشد.</p>';
   });
 }
-document.addEventListener('click', event => {
-  const link = event.target.closest('[data-view], [data-view-link]');
-  if (link) {
-    event.preventDefault();
-    showView(link.dataset.view || link.dataset.viewLink);
-  }
+async function showPolls(){
+  const manage=canManageContent();
+  mainArea.innerHTML=pageHeader('VOTING','نظرسنجی و رأی‌گیری','در نظرسنجی‌های مدرسه شرکت کن و نتیجه را ببین.')+
+  (manage?`<section class="panel-box"><h3>ساخت نظرسنجی</h3><form id="pollCreateForm"><label>پرسش</label><input id="pollQuestion" required maxlength="250" placeholder="سؤال نظرسنجی"><label>گزینه‌ها (هر گزینه در یک خط)</label><textarea id="pollOptions" rows="4" required style="${formStyles()}" placeholder="گزینه اول&#10;گزینه دوم"></textarea><button type="submit">انتشار نظرسنجی</button><p id="pollFeedback" class="demo-note"></p></form></section>`:'')+
+  `<section class="panel-box"><div id="pollList">در حال دریافت نظرسنجی‌ها…</div></section>`;
+  await refreshPolls();
+}
+async function refreshPolls(){
+  const client=window.amooyanSupabase, target=document.getElementById('pollList');if(!target)return;
+  const {data:polls,error}=await client.from('amooyan_polls').select('*').eq('active',true).order('created_at',{ascending:false});
+  if(error){target.textContent='دریافت نظرسنجی‌ها ناموفق بود: '+error.message;return;}
+  if(!polls?.length){target.innerHTML='<p class="chat-empty">هنوز نظرسنجی فعالی وجود ندارد.</p>';return;}
+  const {data:votes}=await client.from('amooyan_poll_votes').select('poll_id,option_index,user_id');
+  target.innerHTML=polls.map(p=>{
+    const opts=Array.isArray(p.options)?p.options:[];const pv=(votes||[]).filter(v=>v.poll_id===p.id);const mine=pv.find(v=>v.user_id===currentProfile.id);
+    const total=pv.length;
+    return `<article class="poll-card"><h3>${escapeChat(p.question)}</h3><p class="demo-note">${total} رأی ثبت شده</p>${opts.map((o,i)=>{const n=pv.filter(v=>v.option_index===i).length;const pct=total?Math.round(n*100/total):0;return `<label class="poll-option"><span><input type="radio" name="poll-${p.id}" value="${i}" ${mine?.option_index===i?'checked':''} ${mine?'disabled':''}> ${escapeChat(o)}</span><b>${mine?pct+'٪':''}</b></label>${mine?`<div class="poll-bar"><i style="width:${pct}%"></i></div>`:''}`;}).join('')}${mine?'<p class="demo-note">رأی شما ثبت شده است.</p>':`<button type="button" class="mini-edit" data-submit-poll="${p.id}">ثبت رأی</button>`}</article>`;
+  }).join('');
+}
+mainArea.addEventListener('submit',async e=>{
+  if(e.target.id!=='pollCreateForm')return;e.preventDefault();if(!canManageContent())return;
+  const question=document.getElementById('pollQuestion').value.trim();const options=document.getElementById('pollOptions').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  if(options.length<2){contentFeedback('pollFeedback','حداقل دو گزینه وارد کن.',true);return;}
+  const {error}=await window.amooyanSupabase.from('amooyan_polls').insert({question,options,created_by:currentProfile.id});
+  if(error)contentFeedback('pollFeedback','خطا: '+error.message,true);else{e.target.reset();contentFeedback('pollFeedback','نظرسنجی منتشر شد.');await refreshPolls();}
 });
+mainArea.addEventListener('click',async e=>{
+  const voteIdea=e.target.closest('[data-vote-idea]');
+  if(voteIdea){const {error}=await window.amooyanSupabase.from('amooyan_idea_votes').insert({idea_id:String(voteIdea.dataset.voteIdea),user_id:currentProfile.id});if(error){alert(error.code==='23505'?'قبلاً به این پیشنهاد رأی داده‌ای.':'ثبت رأی انجام نشد: '+error.message);}else await loadIdeasWithVotes();return;}
+  const pollBtn=e.target.closest('[data-submit-poll]');
+  if(pollBtn){const id=Number(pollBtn.dataset.submitPoll);const selected=document.querySelector(`input[name="poll-${id}"]:checked`);if(!selected){alert('یک گزینه انتخاب کن.');return;}const {error}=await window.amooyanSupabase.from('amooyan_poll_votes').insert({poll_id:id,user_id:currentProfile.id,option_index:Number(selected.value)});if(error)alert('ثبت رأی انجام نشد: '+error.message);else await refreshPolls();return;}
+});
+
+async function setupChat(){
+  const client=window.amooyanSupabase, messagesEl=document.getElementById('chatMessages'), info=document.querySelector('.chat-info'), form=document.getElementById('chatForm');
+  if(!client||!currentProfile||!messagesEl||!form)return;
+  if(chatSubscription){await client.removeChannel(chatSubscription);chatSubscription=null;}
+  if(presenceChannel){await client.removeChannel(presenceChannel);presenceChannel=null;}
+  info.innerHTML='در حال اتصال… <span id="onlineMembers"></span>';
+  const presenceKey=currentProfile.id;
+  presenceChannel=client.channel('amooyan-council-presence',{config:{presence:{key:presenceKey}}});
+  const renderOnline=()=>{const state=presenceChannel.presenceState();const unique=new Map();Object.values(state).flat().forEach(x=>unique.set(x.user_id,x));const el=document.getElementById('onlineMembers');if(el)el.textContent=' · '+unique.size+' عضو آنلاین'+(unique.size?' ('+[...unique.values()].map(x=>x.name).join('، ')+')':'');};
+  presenceChannel.on('presence',{event:'sync'},renderOnline).subscribe(async status=>{if(status==='SUBSCRIBED'){await presenceChannel.track({user_id:currentProfile.id,name:currentProfile.display_name||currentProfile.username,role:currentProfile.role,online_at:new Date().toISOString()});renderOnline();}});
+  const render=rows=>{messagesEl.innerHTML=rows.length?rows.map(m=>{const own=m.user_id===currentProfile.id;const text=m.message??m.content??m.body??'';return `<article class="chat-message"><div class="chat-message-head"><b>${escapeChat(m.display_name||m.username||m.author_name||'عضو شورا')}</b><small>${escapeChat(formatChatTime(m.created_at))}${m.edited_at?' · ویرایش‌شده':''}</small></div><p>${escapeChat(text)}</p>${own?`<div class="chat-actions"><button type="button" data-chat-edit="${escapeChat(m.id)}" data-chat-text="${escapeChat(text)}">ویرایش</button><button type="button" data-chat-delete="${escapeChat(m.id)}">حذف</button></div>`:''}</article>`;}).join(''):'<p class="chat-empty">هنوز پیامی ارسال نشده است.</p>';messagesEl.scrollTop=messagesEl.scrollHeight;};
+  const fetch=async()=>{const {data,error}=await client.from('chat_messages').select('*').is('deleted_at',null).order('created_at',{ascending:true}).limit(150);if(error){info.textContent='دریافت پیام‌ها ناموفق بود: '+error.message;return;}render(data||[]);};
+  await fetch();
+  chatSubscription=client.channel('amooyan-chat-live').on('postgres_changes',{event:'*',schema:'public',table:'chat_messages'},fetch).subscribe();
+  form.onsubmit=async e=>{e.preventDefault();const input=document.getElementById('chatInput');const value=input.value.trim();if(!value)return;const btn=form.querySelector('button');btn.disabled=true;const {error}=await client.from('chat_messages').insert({user_id:currentProfile.id,username:currentProfile.username,display_name:currentProfile.display_name||currentProfile.username,message:value});btn.disabled=false;if(error)alert('ارسال پیام انجام نشد: '+error.message);else{input.value='';await fetch();}};
+  messagesEl.onclick=async e=>{
+    const edit=e.target.closest('[data-chat-edit]');const del=e.target.closest('[data-chat-delete]');
+    if(edit){const next=prompt('متن جدید پیام:',edit.dataset.chatText);if(next===null)return;if(!next.trim())return alert('متن پیام خالی است.');const {error}=await client.from('chat_messages').update({message:next.trim(),edited_at:new Date().toISOString()}).eq('id',edit.dataset.chatEdit).eq('user_id',currentProfile.id);if(error)alert('ویرایش پیام انجام نشد: '+error.message);else await fetch();}
+    if(del){if(!confirm('این پیام حذف شود؟'))return;const {error}=await client.from('chat_messages').update({deleted_at:new Date().toISOString()}).eq('id',del.dataset.chatDelete).eq('user_id',currentProfile.id);if(error)alert('حذف پیام انجام نشد: '+error.message);else await fetch();}
+  };
+}
+
+// Navigation and existing account management
+const oldShowView=baseShowView;
+function showView(view){
+  currentView=view;
+  if(view==='search'){showGlobalSearch();document.querySelectorAll('.sidebar a[data-view]').forEach(a=>a.classList.toggle('active',a.dataset.view===view));return;}
+  if(view==='polls'){showPolls();document.querySelectorAll('.sidebar a[data-view]').forEach(a=>a.classList.toggle('active',a.dataset.view===view));return;}
+  oldShowView(view);
+}
+document.querySelector('.sidebar').addEventListener('click',e=>{const a=e.target.closest('[data-view]');if(!a)return;e.preventDefault();showView(a.dataset.view);});
+mainArea.addEventListener('click',e=>{const a=e.target.closest('[data-view-link]');if(a){e.preventDefault();showView(a.dataset.viewLink);}});
+
+// Proposal status update (status text matches the migration's Persian defaults).
+mainArea.addEventListener('change',async e=>{const select=e.target.closest('.idea-status');if(!select)return;const {error}=await window.amooyanSupabase.from('student_ideas').update({status:select.value,updated_at:new Date().toISOString()}).eq('id',select.dataset.ideaId);if(error)alert('تغییر وضعیت انجام نشد: '+error.message);else await loadIdeasWithVotes();});
+
+// Presence and realtime channels are also cleared by the sign-out flow.
+// Dark theme and responsive controls.
+const featureStyle=document.createElement('style');featureStyle.textContent=`
+.amo-top-controls{margin-inline-start:auto}.amo-tool-btn{width:auto;height:36px;margin:0;padding:0 12px;background:#f3e9f8;color:#71418b;box-shadow:none;font-size:11px;white-space:nowrap}
+.chat-message{padding:13px;margin:10px 0;border:1px solid #eadcf4}.chat-message-head{display:flex;justify-content:space-between;gap:10px;font-size:11px}.chat-message-head small{color:#998ca1}.chat-message p{font-size:12px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}.chat-actions{display:flex;gap:6px}.chat-actions button{width:auto;height:27px;margin:0;padding:0 9px;background:#f1e6fa;color:#74428e;box-shadow:none;font-size:10px}
+.poll-card{padding:16px 0;border-bottom:1px solid #eee}.poll-card h3{font-size:14px}.poll-option{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;font-size:12px}.poll-option input{width:auto;height:auto}.poll-bar{height:7px;background:#eee;border-radius:9px;overflow:hidden}.poll-bar i{display:block;height:100%;background:linear-gradient(90deg,#9652bb,#d27bda)}
+.amo-dark .dashboard{background:#17121e;color:#eee}.amo-dark .dash-top,.amo-dark .sidebar,.amo-dark .panel-box,.amo-dark .stats article,.amo-dark .account-row{background:#241b2c;border-color:#3b2d45;color:#eee}.amo-dark .dash-brand b,.amo-dark .panel-head h3,.amo-dark .content-item-head b,.amo-dark .notice b,.amo-dark .event b,.amo-dark .stats strong,.amo-dark .account-meta b{color:#f1e8f6}.amo-dark .sidebar a{color:#c6b5cf}.amo-dark .sidebar a.active{background:#3b2948;color:#f2d9ff}.amo-dark input,.amo-dark select,.amo-dark textarea{background:#30243a;color:#fff;border-color:#51405d}.amo-dark .content-item p,.amo-dark .panel-head p,.amo-dark .demo-note,.amo-dark .notice small,.amo-dark .event small{color:#b9a9c2}.amo-dark .chat-message{background:#30243a;border-color:#51405d}.amo-dark .chat-message-head b{color:#f2d9ff}.amo-dark .chat-info{background:#30243a;color:#d8c5e2;border-color:#51405d}.amo-dark .quick-actions button{background:#30243a;color:#e4c9f2;border-color:#51405d}.amo-dark .account-actions button{background:#5b3b6b;color:#fff}
+@media(max-width:560px){.amo-top-controls{margin-inline-start:0}.amo-tool-btn{height:31px;padding:0 8px;font-size:9px}.dash-top{flex-wrap:wrap}.chat-message-head{flex-direction:column}}
+`;
+document.head.appendChild(featureStyle);
+
+// Override logout and startup handlers to use the extended versions.
+window.showView=showView;
+
 </script>
-<!-- AMOOYAN Supabase-connected build: notices, events, ideas, activities, chat, auth -->
-</body></html>
+</body>
+</html>
